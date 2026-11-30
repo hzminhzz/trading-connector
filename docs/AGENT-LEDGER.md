@@ -77,7 +77,12 @@ Listed, not judged: a leaf acceptance record legitimately has no inbound link.
 
 ## Uncommitted work
 
-53 entries are uncommitted in this checkout (10 modified, 43 untracked). This pass committed nothing of yours; the ledger lists them so they can be triaged separately.
+None — the tree is clean as of 2026-11-30. The 53 entries that were uncommitted
+went in as reviewable commits: the Bybit fill-price fix, the credential-precedence
+change isolated on its own (it needs a reviewer, not a rubber stamp), the
+dependency/lockfile change, and the three provider drafts committed **as drafts**.
+The disposition doc carries an addendum saying so; tracking a draft is not
+accepting it.
 
 ## How this was measured
 

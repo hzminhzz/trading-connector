@@ -166,7 +166,7 @@ Every document under `docs/` that carries authority. Read the one a task names r
 
 | Doc | Lines | Title |
 |---|---|---|
-| `docs/AGENT-LEDGER.md` | 88 | Agent ledger — trading-connector |
+| `docs/AGENT-LEDGER.md` | 93 | Agent ledger — trading-connector |
 | `docs/DATA_CATALOG.md` | 109 | Workstation Data Catalog & Environment Manifest |
 | `docs/PROVIDER-DRAFT-DISPOSITION-20261107.md` | 40 | Provider/account draft disposition — 2026-11-07 |
 | `docs/README.md` | 35 | Quantitative Research & Trading Connector Documentation |
