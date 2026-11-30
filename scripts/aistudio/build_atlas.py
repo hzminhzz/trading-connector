@@ -47,12 +47,26 @@ def _lines(path: Path) -> int:
         return 0
 
 
+_DOC_RE = re.compile(r'^\s*(?:"""|\'\'\')(.{0,400}?)(?:"""|\'\'\')', re.S)
+
+
 def _doc_line(path: Path) -> str:
+    """First docstring line, with a regex fallback for syntax newer than this interpreter.
+
+    The atlas must give the same answer under any Python 3 the repo might be built
+    with, so a file the local ``ast`` cannot parse still reports its summary instead
+    of degrading every such row to ``(unparsed)``.
+    """
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (SyntaxError, UnicodeDecodeError):
-        return "(unparsed)"
-    doc = (ast.get_docstring(tree) or "").strip()
+        text = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return "(unreadable)"
+    try:
+        doc = ast.get_docstring(ast.parse(text)) or ""
+    except SyntaxError:
+        match = _DOC_RE.match(text)
+        doc = match.group(1) if match else ""
+    doc = doc.strip()
     if not doc:
         return "-"
     return doc.splitlines()[0].strip().replace("|", "/")[:120]
