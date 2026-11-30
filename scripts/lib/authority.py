@@ -79,10 +79,24 @@ AUTHORITY: tuple[Row, ...] = (
         "verified": True,
     },
     {
-        "stage": "MyFundedPerpetuals streams",
+        "stage": "MyFundedPerps draft transport (tracked, not accepted)",
         "command": "connectors.myfundedperpetuals.account_stream / market_stream",
         "module": "connectors/myfundedperpetuals/account_stream.py",
         "doc": "docs/PROVIDER-DRAFT-DISPOSITION-20261107.md",
+        "verified": True,
+    },
+    {
+        "stage": "Vanta draft transport (tracked, not accepted)",
+        "command": "connectors.vanta.client (HMAC signing, account-bound reads)",
+        "module": "connectors/vanta/client.py",
+        "doc": "connectors/vanta/PLAN.md",
+        "verified": True,
+    },
+    {
+        "stage": "Vest draft transport (tracked, not accepted; read-only session API)",
+        "command": "connectors.vest.client",
+        "module": "connectors/vest/client.py",
+        "doc": "connectors/vest/PLAN.md",
         "verified": True,
     },
     {

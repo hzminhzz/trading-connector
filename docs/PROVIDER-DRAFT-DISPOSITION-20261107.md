@@ -29,3 +29,12 @@ The classification above reflects the inspected **local diff**, not a complete b
 - `LIVE`: actual account and release authorization, trusted equity/headroom, venue restrictions and protected risk supervisor; research/observer success never grants trading authority.
 
 Retain separate SHA-pinned compatibility from `prop-production/src/prop_production/compatibility.json`; never broaden provider ownership or financial order semantics as a side effect of onboarding optional providers.
+
+## Addendum — 2026-11-30: the drafts are now tracked
+
+The working copy described above has since been committed as three draft
+commits (MyFundedPerps, Vanta, Vest), each unchanged and isolated inside its own
+`connectors/<provider>/` directory. **Tracked is not accepted.** Every
+disposition row above still stands, as do the per-provider `PLAN.md` gates and
+the pinned Propr/Bybit Demo baseline. What changed is only that the drafts can
+now be reviewed as diffs instead of as an untracked working copy.

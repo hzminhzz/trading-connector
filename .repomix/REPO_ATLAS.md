@@ -18,7 +18,9 @@ One row per stage: who advances it, through which command, and which document go
 | Shadow intent evaluation | `connectors.propr.shadow:ML4TShadowBroker` | `connectors/propr/shadow.py` | `PLAN.md` | yes |
 | Bybit Demo account and feed | `connectors.bybit.broker (BYBIT_MODE=read_only, dedicated Demo credentials)` | `connectors/bybit/broker.py` | `PROVIDER-DRAFT-DISPOSITION-20261107.md` | yes |
 | Hyperliquid account and feed | `connectors.hyperliquid.broker` | `connectors/hyperliquid/broker.py` | `architecture.md` | yes |
-| MyFundedPerpetuals streams | `connectors.myfundedperpetuals.account_stream / market_stream` | `connectors/myfundedperpetuals/account_stream.py` | `PROVIDER-DRAFT-DISPOSITION-20261107.md` | yes |
+| MyFundedPerps draft transport (tracked, not accepted) | `connectors.myfundedperpetuals.account_stream / market_stream` | `connectors/myfundedperpetuals/account_stream.py` | `PROVIDER-DRAFT-DISPOSITION-20261107.md` | yes |
+| Vanta draft transport (tracked, not accepted) | `connectors.vanta.client (HMAC signing, account-bound reads)` | `connectors/vanta/client.py` | `PLAN.md` | yes |
+| Vest draft transport (tracked, not accepted; read-only session API) | `connectors.vest.client` | `connectors/vest/client.py` | `PLAN.md` | yes |
 | Verification 1 — unit tests (synthetic responses, mock clients) | `pytest connectors/propr/tests` | `connectors/propr/tests` | `AGENTS.md` | yes |
 | Verification 2 — protocol conformance | `pytest connectors/propr/tests -k protocol` | `connectors/propr/tests` | `AGENTS.md` | yes |
 
@@ -166,7 +168,7 @@ Every document under `docs/` that carries authority. Read the one a task names r
 |---|---|---|
 | `docs/AGENT-LEDGER.md` | 88 | Agent ledger — trading-connector |
 | `docs/DATA_CATALOG.md` | 109 | Workstation Data Catalog & Environment Manifest |
-| `docs/PROVIDER-DRAFT-DISPOSITION-20261107.md` | 31 | Provider/account draft disposition — 2026-11-07 |
+| `docs/PROVIDER-DRAFT-DISPOSITION-20261107.md` | 40 | Provider/account draft disposition — 2026-11-07 |
 | `docs/README.md` | 35 | Quantitative Research & Trading Connector Documentation |
 | `docs/architecture.md` | 59 | Shared Connector Architecture |
 

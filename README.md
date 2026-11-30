@@ -11,6 +11,8 @@ applications. This remains a multi-provider library.
 | Propr | Native read-only evidence and synthetic shadow; remote mutations denied | [Provider](connectors/propr/README.md), [native evidence](connectors/propr/NATIVE_EVIDENCE.md), [operator runbook](connectors/propr/OPERATOR_RUNBOOK.md) |
 | Bybit | Separate Demo read-only account observer, provider transport and optional ML4T bridge | [Provider](connectors/bybit/README.md), [order boundary](connectors/bybit/PLAN.md) |
 | Hyperliquid | Independent provider and market-data integration | [Provider](connectors/hyperliquid/README.md) |
+| MyFundedPerps | Beta REST reads, account/market streams and guarded standard order preparation | [Provider](connectors/myfundedperpetuals/README.md), [scope](connectors/myfundedperpetuals/PLAN.md) |
+| Vanta | Account-bound REST reads and guarded order preparation; remote mutations denied | [Provider](connectors/vanta/README.md), [scope](connectors/vanta/PLAN.md) |
 
 Existing explicit order-capable diagnostics do not grant permission to run them.
 Reconciliation work defaults to SHADOW / NO_TRADE; do not submit orders, cancel
