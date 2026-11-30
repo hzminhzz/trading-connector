@@ -1,0 +1,19 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "output": {
+    "style": "xml",
+    "parsableStyle": true,
+    "git": {
+      "sortByChanges": true,
+      "includeLogs": true,
+      "includeLogsCount": 10
+    }
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}

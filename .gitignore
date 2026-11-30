@@ -11,3 +11,7 @@ build/
 dist/
 *.egg-info/
 .ml4t_*
+
+# Compiled context layer (generated)
+.repomix/skills/
+.repomix/*.xml

@@ -39,3 +39,12 @@ Read [provider draft disposition](docs/PROVIDER-DRAFT-DISPOSITION-20261107.md) b
 5. Challenge / Live execution is **NO-GO**. `ProprLiveBroker` retains optional ML4T 0.1.2 methods for independent compatibility only; `assert_live_trading()` rejects, and real SDK HTTP mutation requests are denied even when called directly. No tests or connected session grant execution authorization.
 
 Never infer that an API labeled Beta is paper-only. Never auto-select an ambiguous account when multiple are active. Do not silently flatten or cancel positions on account-wide scopes. Keep the same strategy class between backtest and live when integrating ML4T.
+
+## Compiled context
+
+`.repomix/REPO_ATLAS.md` is generated, not hand-written: authority map (§1 — which
+command advances which stage), module-to-test coverage (§2), CLI surface (§3),
+operational scripts (§4), contract docs (§5), cross-repo pins (§6). Refresh it with
+`python3 scripts/aistudio/build_atlas.py` (stdlib only, never imports the package).
+`docs/AGENT-LEDGER.md` carries the inventory of stale candidates and what is kept on
+purpose. Load the `trading-connector-codebase-ref` skill instead of grepping the tree.
