@@ -2,10 +2,13 @@
 import argparse
 import asyncio
 import os
+from pathlib import Path
 
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+    # Nearest .env may be a provider-local file; the documented key lives at
+    # the repository root, so load that explicitly (no override of real env).
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 except ImportError:
     pass
 
