@@ -47,7 +47,7 @@ class BybitConfig:
                 from dotenv import load_dotenv
 
                 if env_path:
-                    _ = load_dotenv(env_path)
+                    _ = load_dotenv(env_path, override=True)
                 else:
                     demo_env = Path.home() / ".config" / "trading-connector" / "bybit-demo.env"
                     if demo_env.is_file():
