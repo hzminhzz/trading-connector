@@ -207,6 +207,8 @@ def test_mutations_blocked_in_non_execution_modes(mock_exchange, mode):
         (ccxt.InsufficientFunds("no margin"), BybitInsufficientFundsError),
         (ccxt.OrderNotFound("not found"), BybitOrderNotFoundError),
         (ccxt.InvalidOrder("step error"), BybitInvalidOrderError),
+        (ccxt.ArgumentsRequired("triggerDirection required"), BybitInvalidOrderError),
+        (ccxt.NotSupported("unsupported order type"), BybitInvalidOrderError),
         (ccxt.NetworkError("timeout"), BybitNetworkError),
     ],
 )

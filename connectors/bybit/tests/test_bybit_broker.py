@@ -204,6 +204,56 @@ def test_cancel_order(broker, mock_client):
     asyncio.run(run())
 
 
+def test_pending_orders_filtered_by_asset(broker, mock_client):
+    mock_client.fetch_balance.return_value = {}
+    mock_client.fetch_positions.return_value = []
+    mock_client.fetch_open_orders.return_value = [
+        BybitOrderData(
+            order_id="ord_404",
+            client_order_id=None,
+            symbol="BTC/USDT:USDT",
+            side="buy",
+            order_type="limit",
+            price=Decimal("80000.0"),
+            quantity=Decimal("0.05"),
+            filled_quantity=Decimal("0.0"),
+            status="open",
+            timestamp=1700000000000,
+            raw={},
+        )
+    ]
+
+    async def run():
+        await broker.connect()
+        assert [o.order_id for o in await broker.get_pending_orders_async("BTC/USDT")] == ["ord_404"]
+        assert await broker.get_pending_orders_async("ETH/USDT") == []
+
+    asyncio.run(run())
+
+
+def test_parse_order_uses_average_fill_price(broker):
+    def data(**kw):
+        base = dict(
+            order_id="o1", client_order_id=None, symbol="XRP/USDT:USDT", side="buy",
+            order_type="market", price=None, quantity=Decimal("5"),
+            filled_quantity=Decimal("5"), status="filled", timestamp=1700000000000, raw={},
+        )
+        base.update(kw)
+        return BybitOrderData(**base)
+
+    # Bybit's `price` on a market order is not the execution price.
+    assert broker._parse_order(data(price=Decimal("1.1475"), average=Decimal("1.0928"))).filled_price == 1.0928
+    # A resting limit order has no fill price, even though it has a limit price.
+    assert broker._parse_order(data(
+        order_type="limit", price=Decimal("1.1475"), filled_quantity=Decimal("0"),
+        status="open", average=None,
+    )).filled_price is None
+    # Filled limit order without avgPrice: do not fabricate the limit price.
+    assert broker._parse_order(data(
+        order_type="limit", price=Decimal("1.0"), average=None,
+    )).filled_price is None
+
+
 def test_close_position(broker, mock_client):
     mock_client.fetch_balance.return_value = {"USDT": BybitBalance("USDT", Decimal("5000"), Decimal("4500"), Decimal("500"), {})}
     mock_client.fetch_positions.return_value = [

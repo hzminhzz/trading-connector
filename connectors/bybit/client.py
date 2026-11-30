@@ -304,6 +304,7 @@ class BybitClient:
                     status="partially_filled" if row["orderStatus"] == "PartiallyFilled" else "open",
                     timestamp=int(row["createdTime"]) if row.get("createdTime") else None,
                     raw=row,
+                    average=Decimal(str(row["avgPrice"])) if row.get("avgPrice") not in (None, "") else None,
                 ))
         ids = [o.order_id for o in orders]
         if len(ids) != len(set(ids)):
@@ -462,7 +463,10 @@ class BybitClient:
                         symbol=native_symbol, side=native_side,
                         order_type=native_type, price=price,
                         quantity=amount, filled_quantity=filled,
-                        status=native_status, timestamp=o.get("timestamp"), raw=o,
+                        status=native_status, timestamp=o.get("timestamp"),
+                        raw=o,
+                        average=(_strict_decimal(o["average"], "order average price")
+                                 if o.get("average") is not None else None),
                     )
                 )
             return orders
@@ -518,6 +522,7 @@ class BybitClient:
                 status=str(o.get("status", "open")).lower(),
                 timestamp=o.get("timestamp"),
                 raw=o,
+                average=Decimal(str(o["average"])) if o.get("average") is not None else None,
             )
         except Exception as exc:
             raise self._wrap_exception(exc) from exc
@@ -577,6 +582,7 @@ class BybitClient:
                 status=str(o.get("status", "open")).lower(),
                 timestamp=o.get("timestamp"),
                 raw=o,
+                average=Decimal(str(o["average"])) if o.get("average") is not None else None,
             )
         except Exception as exc:
             raise self._wrap_exception(exc) from exc
@@ -604,7 +610,7 @@ class BybitClient:
             return BybitInsufficientFundsError(f"Insufficient funds: {msg}")
         if isinstance(exc, ccxt.OrderNotFound):
             return BybitOrderNotFoundError(f"Order not found: {msg}")
-        if isinstance(exc, ccxt.InvalidOrder):
+        if isinstance(exc, (ccxt.InvalidOrder, ccxt.ArgumentsRequired, ccxt.NotSupported)):
             return BybitInvalidOrderError(f"Invalid order parameters: {msg}")
         if isinstance(exc, ccxt.NetworkError):
             return BybitNetworkError(f"Network error: {msg}")

@@ -82,3 +82,4 @@ class BybitOrderData:
     status: str
     timestamp: int | None
     raw: dict[str, Any]
+    average: Decimal | None = None

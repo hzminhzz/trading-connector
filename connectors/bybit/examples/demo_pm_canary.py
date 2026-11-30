@@ -311,7 +311,7 @@ def reconcile_verified_fill(
     journal.mark_terminal(intent_id, "filled")
 
 
-async def verify_existing(audit_dir: Path) -> dict[str, Any]:
+async def verify_existing(audit_dir: Path, env_path: Path | None = None) -> dict[str, Any]:
     """Fresh READ-ONLY Demo API reconciliation plus local journal settlement."""
     root = PRIVATE_ROOT.resolve()
     target = Path(audit_dir)
@@ -334,7 +334,7 @@ async def verify_existing(audit_dir: Path) -> dict[str, Any]:
         or report.get("order_mutations") != 2
     ):
         raise ValueError("UNVERIFIED_CANARY_REPORT")
-    config = BybitConfig.from_env()
+    config = BybitConfig.from_env(env_path)
     assert_demo_config(config)
     client = BybitClient(config)
     await client.connect()
@@ -442,8 +442,14 @@ def write_report(directory: Path, report: dict[str, Any]) -> None:
         os.umask(old)
 
 
-async def run(execute: bool, *, root: Path = PRIVATE_ROOT) -> dict[str, Any]:
-    config = BybitConfig.from_env()
+async def run(
+    execute: bool,
+    *,
+    root: Path = PRIVATE_ROOT,
+    env_path: Path | None = None,
+    hold_seconds: int = 60,
+) -> dict[str, Any]:
+    config = BybitConfig.from_env(env_path)
     assert_demo_config(config)
     preview_client = BybitClient(config)
     await preview_client.connect()
@@ -559,7 +565,7 @@ async def run(execute: bool, *, root: Path = PRIVATE_ROOT) -> dict[str, Any]:
             quantity=float(qty),
             side=OrderSide.BUY,
             order_type=OrderType.MARKET,
-            params={"orderLinkId": "CPMDEMO" + secrets.token_hex(8)},
+            intent_idempotency_key="CPMDEMO" + secrets.token_hex(8),
         )
         opening_order_id = order.order_id
         report["opening_order_id"] = opening_order_id
@@ -576,10 +582,16 @@ async def run(execute: bool, *, root: Path = PRIVATE_ROOT) -> dict[str, Any]:
         pos = await scoped_position(exec_client)
         if pos != decimal(opened["filled_quantity"]):
             raise RuntimeError("BROKER_POSITION_NOT_EQUAL_TO_OPEN_FILLS")
+        if hold_seconds > 0:
+            report["status"] = "OPEN_VERIFIED_HOLDING"
+            report["hold_seconds_target"] = hold_seconds
+            write_report(run_dir, report)
+            await asyncio.sleep(hold_seconds)
         report["status"] = "OPEN_VERIFIED_CLOSING"
         write_report(run_dir, report)
     except BaseException as exc:
         report["error_type"] = type(exc).__name__
+        report["error_detail"] = str(exc)
         report["status"] = "HALT_INSPECT_EXCHANGE"
         write_report(run_dir, report)
         if not opening_sent:
@@ -598,7 +610,7 @@ async def run(execute: bool, *, root: Path = PRIVATE_ROOT) -> dict[str, Any]:
                         side=OrderSide.SELL,
                         order_type=OrderType.MARKET,
                         reduce_only=True,
-                        params={"orderLinkId": "CPMCLS" + secrets.token_hex(8)},
+                        intent_idempotency_key="CPMCLS" + secrets.token_hex(8),
                     )
                     closing_order_id = close.order_id
                     report["closing_order_id"] = closing_order_id
@@ -658,11 +670,29 @@ def main() -> None:
         type=Path,
         help="Fresh read-only Bybit reconciliation of an existing canary report",
     )
+    parser.add_argument(
+        "--env-path",
+        type=Path,
+        default=None,
+        help="Explicit path to bybit env file (e.g. bybit-hydro-5k.env)",
+    )
+    parser.add_argument(
+        "--hold-seconds",
+        type=int,
+        default=60,
+        help="Seconds to hold the test position before closing (default: 60)",
+    )
     args = parser.parse_args()
     if args.verify_audit:
-        result = asyncio.run(verify_existing(args.verify_audit))
+        result = asyncio.run(verify_existing(args.verify_audit, env_path=args.env_path))
     else:
-        result = asyncio.run(run(execute=args.execute))
+        result = asyncio.run(
+            run(
+                execute=args.execute,
+                env_path=args.env_path,
+                hold_seconds=max(args.hold_seconds, 60),
+            )
+        )
     print(json.dumps(result, sort_keys=True, indent=2))
     if result["status"] not in (
         "PREFLIGHT_ONLY",

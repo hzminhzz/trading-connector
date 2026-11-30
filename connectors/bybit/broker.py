@@ -137,7 +137,7 @@ class BybitLiveBroker:
         if asset is None:
             return list(self._pending_orders)
         target = self._normalize_symbol(asset)
-        return [o for o in self._pending_orders if o.asset == asset or o.asset == target]
+        return [o for o in self._pending_orders if self._normalize_symbol(o.asset) == target]
 
     async def submit_order_async(
         self,
@@ -415,6 +415,13 @@ class BybitLiveBroker:
         if self.client.config.environment is Environment.DEMO and o.timestamp is None:
             raise ValueError("Bybit Demo pending order missing creation timestamp")
 
+        filled_quantity = float(o.filled_quantity)
+        # Bybit's `price` for market orders is not the execution price, and a
+        # limit can fill better than its limit price. Only avgPrice is a fill.
+        filled_price = (
+            float(o.average) if o.average is not None and filled_quantity > 0 else None
+        )
+
         return Order(
             asset=asset,
             side=side,
@@ -425,8 +432,8 @@ class BybitLiveBroker:
             status=order_status,
             created_at=(datetime.fromtimestamp(o.timestamp / 1000, UTC)
                         if o.timestamp is not None else datetime.now(UTC)),
-            filled_quantity=float(o.filled_quantity),
-            filled_price=float(o.price) if o.price is not None else None,
+            filled_quantity=filled_quantity,
+            filled_price=filled_price,
             filled_at=(datetime.fromtimestamp(o.timestamp / 1000, UTC)
                        if order_status == OrderStatus.FILLED and o.timestamp is not None else None),
         )
