@@ -31,8 +31,8 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | Module | Lines | Purpose | Covering Tests |
 |---|---|---|---|
 | `connectors/bybit/__init__.py` | 4 | Bybit trading connector using CCXT and ML4T live broker adapter. | `test_bridge_feed.py`, `test_bybit_e2e.py`, `test_free_trial_delta_canary.py` (+6) |
-| `connectors/bybit/broker.py` | 447 | Bybit Live Broker adapter implementing ML4T AsyncBrokerProtocol. | `test_ats7_boundary.py`, `test_bybit_broker.py`, `test_bybit_demo.py` (+2) |
-| `connectors/bybit/client.py` | 553 | Asynchronous CCXT transport client for Bybit V5 Unified Trading Account. | `test_bybit_client.py`, `test_bybit_demo.py`, `test_bybit_preflight.py` |
+| `connectors/bybit/broker.py` | 456 | Bybit Live Broker adapter implementing ML4T AsyncBrokerProtocol. | `test_ats7_boundary.py`, `test_bybit_broker.py`, `test_bybit_demo.py` (+2) |
+| `connectors/bybit/client.py` | 617 | Asynchronous CCXT transport client for Bybit V5 Unified Trading Account. | `test_bybit_client.py`, `test_bybit_demo.py`, `test_bybit_preflight.py` |
 | `connectors/bybit/config.py` | 82 | Bybit connector configuration and environment isolation. | `test_ats7_boundary.py`, `test_bybit_broker.py`, `test_bybit_client.py` (+5) |
 | `connectors/bybit/examples/demo_pm_canary.py` | 706 | Explicit one-shot Bybit DEMO real-API canary using a synthetic Combo2 PM target. | `test_demo_pm_canary.py` |
 | `connectors/bybit/examples/inspect_account.py` | 52 | Read-only inspection tool for Bybit V5 account and markets. | **NONE** |
@@ -44,25 +44,29 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | `connectors/bybit/tests/__init__.py` | 0 | - | `test_bridge_feed.py`, `test_bybit_e2e.py`, `test_free_trial_delta_canary.py` (+6) |
 | `connectors/bybit/tests/conftest.py` | 15 | - | **NONE** |
 | `connectors/bybit/tests/test_ats7_boundary.py` | 126 | ATS-7 provider-boundary regressions. No credentials or network orders. | **NONE** |
+| `connectors/bybit/tests/test_boundary_validation.py` | 118 | Provider boundary adversarial normalization fixtures (synthetic; no network I/O). | **NONE** |
 | `connectors/bybit/tests/test_bybit_broker.py` | 375 | Contract and lifecycle tests for BybitLiveBroker implementing AsyncBrokerProtocol. | **NONE** |
 | `connectors/bybit/tests/test_bybit_client.py` | 253 | Unit tests for BybitClient with mock CCXT exchange. | **NONE** |
 | `connectors/bybit/tests/test_bybit_config.py` | 50 | Unit tests for BybitConfig and environment handling. | **NONE** |
 | `connectors/bybit/tests/test_bybit_demo.py` | 85 | Credential-free regression tests for Bybit Demo Trading environment routing. | **NONE** |
 | `connectors/bybit/tests/test_bybit_e2e.py` | 127 | End-to-End (E2E) integration test running LiveEngine with BybitLiveBroker and BybitKlineFeed. | **NONE** |
 | `connectors/bybit/tests/test_bybit_feed.py` | 237 | Unit and fault tests for BybitKlineFeed conforming to DataFeedProtocol. | **NONE** |
-| `connectors/bybit/tests/test_bybit_preflight.py` | 313 | Bybit Demo V5 snapshot contract and installed ML4T 0.1.2 read-only seam. | **NONE** |
+| `connectors/bybit/tests/test_bybit_preflight.py` | 314 | Bybit Demo V5 snapshot contract and installed ML4T 0.1.2 read-only seam. | **NONE** |
 | `connectors/bybit/tests/test_demo_pm_canary.py` | 334 | Fail-closed one-shot Bybit Demo canary guards; no live orders in CI. | **NONE** |
 | `connectors/bybit/tests/test_hyperliquid_pm_sizing_integration.py` | 157 | Real copytrade-pm PM-03/Combo2 sizing -> Bybit shadow target contract. | **NONE** |
 | `connectors/bybit/tests/test_hyperliquid_portfolio.py` | 403 | Credential-free 76-market Hyperliquid research -> Bybit compatibility tests. | **NONE** |
+| `connectors/execution_capabilities.py` | 94 | Account/instrument-bound native semantics; evidence never grants trading authority. | `test_execution_capabilities.py`, `test_live_broker.py` |
 | `connectors/hyperliquid/__init__.py` | 4 | Hyperliquid trading connector using CCXT and ML4T live broker adapter. | `test_bridge_feed.py`, `test_bybit_e2e.py`, `test_free_trial_delta_canary.py` (+6) |
-| `connectors/hyperliquid/broker.py` | 384 | Hyperliquid Live Broker adapter implementing ML4T AsyncBrokerProtocol. | `test_hyperliquid_broker.py`, `test_hyperliquid_e2e.py` |
-| `connectors/hyperliquid/client.py` | 294 | Asynchronous CCXT transport client for Hyperliquid DEX. | `test_hyperliquid_client.py` |
+| `connectors/hyperliquid/broker.py` | 396 | Hyperliquid Live Broker adapter implementing ML4T AsyncBrokerProtocol. | `test_hyperliquid_broker.py`, `test_hyperliquid_e2e.py` |
+| `connectors/hyperliquid/client.py` | 356 | Asynchronous CCXT transport client for Hyperliquid DEX. | `test_hyperliquid_client.py` |
 | `connectors/hyperliquid/config.py` | 69 | Hyperliquid connector configuration and environment isolation. | `test_hyperliquid_broker.py`, `test_hyperliquid_client.py`, `test_hyperliquid_config.py` (+1) |
 | `connectors/hyperliquid/examples/inspect_account.py` | 55 | Read-only inspection tool for Hyperliquid DEX markets and account. | **NONE** |
 | `connectors/hyperliquid/examples/shadow_demo.py` | 56 | Shadow-mode drill for HyperliquidLiveBroker using SafeBroker pre-trade risk controls. | **NONE** |
 | `connectors/hyperliquid/feed.py` | 251 | Hyperliquid real-time market data feed conforming to ML4T DataFeedProtocol. | `test_hyperliquid_e2e.py`, `test_hyperliquid_feed.py` |
 | `connectors/hyperliquid/journal.py` | 192 | Durable SQLite WAL order intent journal and reconciliation gate for Hyperliquid. | `test_hyperliquid_broker.py`, `test_hyperliquid_e2e.py`, `test_hyperliquid_feed.py` |
 | `connectors/hyperliquid/models.py` | 73 | Hyperliquid connector data models and structured error hierarchies. | `test_hyperliquid_broker.py`, `test_hyperliquid_client.py`, `test_hyperliquid_e2e.py` |
+| `connectors/hyperliquid/tests/__init__.py` | 1 | Provider-specific test package for qualified pytest module imports. | `test_bridge_feed.py`, `test_bybit_e2e.py`, `test_free_trial_delta_canary.py` (+6) |
+| `connectors/hyperliquid/tests/test_boundary_validation.py` | 118 | Provider boundary adversarial normalization fixtures (synthetic; no network I/O). | **NONE** |
 | `connectors/hyperliquid/tests/test_hyperliquid_broker.py` | 333 | Contract and lifecycle tests for HyperliquidLiveBroker implementing AsyncBrokerProtocol. | **NONE** |
 | `connectors/hyperliquid/tests/test_hyperliquid_client.py` | 246 | Unit tests for HyperliquidClient with mock and real CCXT exchange. | **NONE** |
 | `connectors/hyperliquid/tests/test_hyperliquid_config.py` | 51 | Unit tests for HyperliquidConfig and environment handling. | **NONE** |
@@ -75,12 +79,12 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | `connectors/myfundedperpetuals/examples/read_only.py` | 54 | Read-only MyFundedPerps identity, risk completeness and market quote. | `test_account.py`, `test_bybit_config.py`, `test_bybit_demo.py` (+5) |
 | `connectors/myfundedperpetuals/market_stream.py` | 675 | Public MyFundedPerps market data stream. Credentials are never accepted. | `test_mfp_config.py`, `test_mfp_market_stream.py` |
 | `connectors/myfundedperpetuals/models.py` | 735 | Provider-native MyFundedPerps models, Decimal parsing and structured failures. | `test_mfp_account_stream.py`, `test_mfp_client.py`, `test_mfp_market_stream.py` |
-| `connectors/myfundedperpetuals/tests/fixtures.py` | 260 | Synthetic provider fixtures. No credentials, no network. | `test_mfp_account_stream.py`, `test_mfp_client.py`, `test_mfp_market_stream.py` (+4) |
+| `connectors/myfundedperpetuals/tests/fixtures.py` | 260 | Synthetic provider fixtures. No credentials, no network. | `test_boundary_validation.py`, `test_mfp_account_stream.py`, `test_mfp_client.py` (+5) |
 | `connectors/myfundedperpetuals/tests/test_mfp_account_stream.py` | 423 | - | **NONE** |
 | `connectors/myfundedperpetuals/tests/test_mfp_client.py` | 585 | - | **NONE** |
 | `connectors/myfundedperpetuals/tests/test_mfp_config.py` | 42 | - | **NONE** |
 | `connectors/myfundedperpetuals/tests/test_mfp_market_stream.py` | 338 | - | **NONE** |
-| `connectors/propr/account.py` | 137 | Read-only Propr account snapshot with exact account-source binding. | `test_account.py`, `test_bridge_feed.py`, `test_prop_risk.py` |
+| `connectors/propr/account.py` | 145 | Read-only Propr account snapshot with exact account-source binding. | `test_account.py`, `test_boundary_validation.py`, `test_bridge_feed.py` (+1) |
 | `connectors/propr/combo2_paper_projection.py` | 218 | Deterministic Combo2 PAPER projections into a local IntentJournal SQLite DB. | `test_combo2_paper_projection.py` |
 | `connectors/propr/config.py` | 54 | Fail-closed Propr environment and execution identity configuration. | `test_account.py`, `test_config.py` |
 | `connectors/propr/examples/free_trial_delta_canary.py` | 521 | Opt-in, one-shot new-wallet-delta canary for Propr's verified Free Trial. | `test_free_trial_delta_canary.py` |
@@ -89,28 +93,31 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | `connectors/propr/examples/project_combo2_paper.py` | 89 | Locally project only independently replay-verified Combo 2 paper outcomes. | `test_combo2_paper_integration.py` |
 | `connectors/propr/examples/shadow_demo.py` | 39 | Credential-free deterministic shadow demo: python -m connectors.propr.examples.shadow_demo | **NONE** |
 | `connectors/propr/examples/verify_free_trial_wallet_canary.py` | 196 | Read-only independent reconciliation of the one-shot Free Trial order canary. | `test_free_trial_canary_reconciliation.py` |
-| `connectors/propr/execution.py` | 199 | Fake-only order lifecycle: durable intent, no real transport mutations. | `test_ats7_boundary.py`, `test_bybit_broker.py`, `test_bybit_client.py` (+22) |
+| `connectors/propr/execution.py` | 199 | Fake-only order lifecycle: durable intent, no real transport mutations. | `test_ats7_boundary.py`, `test_bybit_broker.py`, `test_bybit_client.py` (+23) |
 | `connectors/propr/feed.py` | 138 | Independent, timestamp-validated ML4T market data for shadow research. | `test_bridge_feed.py`, `test_propr_e2e.py` |
 | `connectors/propr/instruments.py` | 37 | Explicit reversible instrument registry; no guessed asset formatting. | `test_bridge_feed.py`, `test_core.py`, `test_execution.py` (+4) |
-| `connectors/propr/inventory.py` | 143 | Read-only paginated Propr inventory using documented native field names. | `test_bridge_feed.py`, `test_hyperliquid_portfolio.py`, `test_inventory.py` (+1) |
+| `connectors/propr/inventory.py` | 153 | Read-only paginated Propr inventory using documented native field names. | `test_boundary_validation.py`, `test_bridge_feed.py`, `test_hyperliquid_portfolio.py` (+2) |
 | `connectors/propr/lifecycle.py` | 92 | Fake-only cancellation, non-atomic replacement and precise reductions. | `test_bridge_feed.py`, `test_bybit_broker.py`, `test_bybit_feed.py` (+7) |
 | `connectors/propr/ml4t_bridge.py` | 592 | Optional ML4T 0.1.2 shadow adapter and strategy compatibility boundary. | `test_bridge_feed.py`, `test_live_broker.py`, `test_propr_e2e.py` |
-| `connectors/propr/models.py` | 94 | Typed Propr native snapshots; opaque IDs and Decimal values survive mapping. | `test_bridge_feed.py`, `test_core.py`, `test_inventory.py` |
-| `connectors/propr/native_evidence.py` | 174 | Versioned, read-only Propr evidence. No provider history cutoff is proven. | `test_native_evidence.py` |
+| `connectors/propr/models.py` | 106 | Typed Propr native snapshots; opaque IDs and Decimal values survive mapping. | `test_boundary_validation.py`, `test_bridge_feed.py`, `test_core.py` (+1) |
+| `connectors/propr/native_evidence.py` | 183 | Versioned, read-only Propr evidence. No provider history cutoff is proven. | `test_native_evidence.py` |
 | `connectors/propr/prop_risk.py` | 172 | Propr-specific risk preflight, fail-closed challenge bounds and kill drills. | `test_prop_risk.py` |
 | `connectors/propr/reconcile.py` | 115 | Conservative account-event reconciliation, independent of network mutation. | `test_bybit_broker.py`, `test_core.py`, `test_demo_pm_canary.py` (+8) |
-| `connectors/propr/rest.py` | 108 | Async read-only Propr REST transport. All network mutations fail before I/O. | `test_account.py`, `test_inventory.py`, `test_native_evidence.py` (+2) |
+| `connectors/propr/rest.py` | 117 | Async read-only Propr REST transport. All network mutations fail before I/O. | `test_account.py`, `test_boundary_validation.py`, `test_inventory.py` (+3) |
 | `connectors/propr/risk.py` | 42 | Fail-closed state gates and manually resettable kill switch. | `test_core.py` |
 | `connectors/propr/sdk.py` | 4 | Re-export the Propr Python SDK for connector modules. | **NONE** |
 | `connectors/propr/shadow.py` | 72 | Provider-neutral audited shadow decisions, strictly without execution transport. | `test_bridge_feed.py`, `test_shadow.py`, `test_shadow_integration.py` |
 | `connectors/propr/state.py` | 135 | SQLite WAL intent journal: staged before submission, ambiguous outcomes halt openings. | `test_bridge_feed.py`, `test_combo2_paper_integration.py`, `test_combo2_paper_projection.py` (+12) |
+| `connectors/propr/tests/__init__.py` | 1 | Provider-specific test package for qualified pytest module imports. | `test_bridge_feed.py`, `test_bybit_e2e.py`, `test_free_trial_delta_canary.py` (+6) |
 | `connectors/propr/tests/test_account.py` | 121 | - | `test_account.py`, `test_mfp_account_stream.py`, `test_vanta_client.py` (+1) |
+| `connectors/propr/tests/test_boundary_validation.py` | 118 | Fail-closed Propr parser and exact JSON-token regression fixtures. | **NONE** |
 | `connectors/propr/tests/test_bridge_feed.py` | 243 | - | **NONE** |
 | `connectors/propr/tests/test_combo2_paper_integration.py` | 157 | Cross-repository paper replay -> SQLite, with zero broker routes. | **NONE** |
 | `connectors/propr/tests/test_combo2_paper_projection.py` | 166 | Paper projection is durable, account-separated, and has zero network transport. | **NONE** |
 | `connectors/propr/tests/test_config.py` | 31 | Credential-free safety regression tests for Propr identity. | `test_vanta_config.py`, `test_vanta_signing.py`, `test_vest_client.py` |
 | `connectors/propr/tests/test_core.py` | 54 | - | **NONE** |
 | `connectors/propr/tests/test_execution.py` | 171 | - | `test_bybit_config.py`, `test_hyperliquid_config.py` |
+| `connectors/propr/tests/test_execution_capabilities.py` | 53 | Provider-neutral facts never manufacture execution permission. | **NONE** |
 | `connectors/propr/tests/test_free_trial_canary_reconciliation.py` | 129 | Independent venue reconciliation rejects missing fills, false flatness and fees. | **NONE** |
 | `connectors/propr/tests/test_free_trial_delta_canary.py` | 404 | Full signed-source-delta -> T+300 -> isolated Free Trial canary tests. | **NONE** |
 | `connectors/propr/tests/test_free_trial_wallet_canary.py` | 253 | Direct Free Trial canary safety, source provenance and simulated broker tests. | **NONE** |
@@ -132,7 +139,7 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | `connectors/vanta/client.py` | 582 | Async Vanta Trading REST client. Reads are account-bound; mutations never dispatch. | `test_vanta_client.py`, `test_vanta_orders.py`, `test_vanta_signing.py` |
 | `connectors/vanta/config.py` | 40 | Fail-closed Vanta account and key identity configuration. | **NONE** |
 | `connectors/vanta/examples/read_only.py` | 43 | Inspect a selected Vanta account without submitting orders. | `test_account.py`, `test_bybit_config.py`, `test_bybit_demo.py` (+5) |
-| `connectors/vanta/tests/fixtures.py` | 311 | Synthetic Vanta fixtures. No credentials, no network. | `test_mfp_account_stream.py`, `test_mfp_client.py`, `test_mfp_market_stream.py` (+4) |
+| `connectors/vanta/tests/fixtures.py` | 311 | Synthetic Vanta fixtures. No credentials, no network. | `test_boundary_validation.py`, `test_mfp_account_stream.py`, `test_mfp_client.py` (+5) |
 | `connectors/vanta/tests/test_vanta_client.py` | 818 | - | **NONE** |
 | `connectors/vanta/tests/test_vanta_config.py` | 37 | - | **NONE** |
 | `connectors/vanta/tests/test_vanta_orders.py` | 337 | - | **NONE** |
@@ -168,11 +175,12 @@ Every document under `docs/` that carries authority. Read the one a task names r
 |---|---|---|
 | `docs/AGENT-LEDGER.md` | 93 | Agent ledger — trading-connector |
 | `docs/DATA_CATALOG.md` | 109 | Workstation Data Catalog & Environment Manifest |
+| `docs/EXECUTION-CAPABILITIES.md` | 11 | Account-bound execution capability evidence |
 | `docs/PROVIDER-DRAFT-DISPOSITION-20261107.md` | 40 | Provider/account draft disposition — 2026-11-07 |
 | `docs/README.md` | 35 | Quantitative Research & Trading Connector Documentation |
 | `docs/architecture.md` | 59 | Shared Connector Architecture |
 
-**Subdirectories:** `docs/ml4t-backtest/`, `docs/ml4t-diagnostic/`, `docs/ml4t-engineer/`, `docs/ml4t-live/`
+**Subdirectories:** `docs/decisions/`, `docs/ml4t-backtest/`, `docs/ml4t-diagnostic/`, `docs/ml4t-engineer/`, `docs/ml4t-live/`
 
 
 ## 6. Cross-Repo Pins
