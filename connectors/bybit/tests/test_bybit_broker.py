@@ -205,7 +205,7 @@ def test_cancel_order(broker, mock_client):
 
 
 def test_pending_orders_filtered_by_asset(broker, mock_client):
-    mock_client.fetch_balance.return_value = {}
+    mock_client.fetch_balance.return_value = {"USDT": BybitBalance("USDT", Decimal("5000"), Decimal("4500"), Decimal("500"), {})}
     mock_client.fetch_positions.return_value = []
     mock_client.fetch_open_orders.return_value = [
         BybitOrderData(
