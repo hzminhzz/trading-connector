@@ -117,7 +117,7 @@ Modules grouped by package root. `Covering Tests` counts test files that name th
 | `connectors/propr/tests/test_inventory.py` | 125 | - | `test_hyperliquid_portfolio.py`, `test_inventory.py` |
 | `connectors/propr/tests/test_lifecycle.py` | 81 | - | **NONE** |
 | `connectors/propr/tests/test_live_broker.py` | 251 | Integration tests for ProprLiveBroker ML4T adapter. | **NONE** |
-| `connectors/propr/tests/test_ml4t_contract.py` | 20 | Optional ML4T protocol contract pin against installed 0.1.2. | **NONE** |
+| `connectors/propr/tests/test_ml4t_contract.py` | 20 | Optional ML4T protocol contract pin against installed 0.2.0. | **NONE** |
 | `connectors/propr/tests/test_native_evidence.py` | 201 | Native Propr evidence contract: credential-free, deliberately not opening-ready. | **NONE** |
 | `connectors/propr/tests/test_prop_risk.py` | 127 | - | **NONE** |
 | `connectors/propr/tests/test_propr_e2e.py` | 291 | End-to-End (E2E) integration and reliability tests for ProprLiveBroker with LiveEngine. | **NONE** |

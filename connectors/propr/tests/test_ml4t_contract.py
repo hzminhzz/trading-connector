@@ -1,4 +1,4 @@
-"""Optional ML4T protocol contract pin against installed 0.1.2."""
+"""Optional ML4T protocol contract pin against installed 0.2.0."""
 import inspect
 import pytest
 
