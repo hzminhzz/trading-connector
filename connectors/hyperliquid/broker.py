@@ -1,23 +1,25 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false, reportOptionalMemberAccess=false, reportOptionalCall=false, reportInvalidTypeForm=false
-# type: ignore
 """Hyperliquid Live Broker adapter implementing ML4T AsyncBrokerProtocol."""
 from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from connectors.hyperliquid.client import HyperliquidClient
 from connectors.hyperliquid.config import Environment, HyperliquidConfig, Mode
 from connectors.hyperliquid.journal import HyperliquidIntentJournal
 from connectors.hyperliquid.models import HyperliquidOrderData
 
-try:
+if TYPE_CHECKING:
     from ml4t.backtest.types import Order, OrderSide, OrderStatus, OrderType, Position
     from ml4t.live.protocols import AsyncBrokerProtocol, ExecutionCapability
-except ImportError:
-    Order = OrderSide = OrderStatus = OrderType = Position = None
-    AsyncBrokerProtocol = ExecutionCapability = None
+else:
+    try:
+        from ml4t.backtest.types import Order, OrderSide, OrderStatus, OrderType, Position
+        from ml4t.live.protocols import AsyncBrokerProtocol, ExecutionCapability
+    except ImportError:
+        Order = OrderSide = OrderStatus = OrderType = Position = None
+        AsyncBrokerProtocol = ExecutionCapability = None
 
 
 def _require_ml4t() -> None:
@@ -163,7 +165,7 @@ class HyperliquidLiveBroker:
         price_to_submit = limit_price
         if order_type == OrderType.MARKET and price_to_submit is None:
             pos = self._positions.get(asset) or self._positions.get(symbol)
-            if pos is not None and pos.current_price > 0:
+            if pos is not None and pos.current_price is not None and pos.current_price > 0:
                 price_to_submit = float(pos.current_price)
             else:
                 ticker = await self.client.exchange.fetch_ticker(symbol)

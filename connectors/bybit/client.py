@@ -1,5 +1,3 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false
-# type: ignore
 """Asynchronous CCXT transport client for Bybit V5 Unified Trading Account."""
 from __future__ import annotations
 
@@ -9,6 +7,7 @@ from typing import Any
 
 import ccxt
 import ccxt.async_support as ccxta
+from ccxt.base.types import ConstructorArgs
 
 from connectors.bybit.config import BybitConfig, Environment, Mode
 from connectors.bybit.models import (
@@ -37,7 +36,9 @@ def _strict_decimal(value: object, field: str) -> Decimal:
         result = Decimal(str(value))
     except (ValueError, ArithmeticError) as exc:
         raise BybitError(f"Invalid provider {field}") from exc
-    if not result.is_finite() or len(result.as_tuple().digits) > 256 or abs(result.as_tuple().exponent) > 1000:
+    exponent = result.as_tuple().exponent
+    if (not result.is_finite() or not isinstance(exponent, int)
+            or len(result.as_tuple().digits) > 256 or abs(exponent) > 1000):
         raise BybitError(f"Invalid provider {field}")
     return result
 
@@ -61,7 +62,7 @@ class BybitClient:
         if exchange is not None:
             self._exchange = exchange
         else:
-            exchange_params: dict[str, Any] = {
+            exchange_params: ConstructorArgs = {
                 "enableRateLimit": True,
                 "options": {
                     "defaultType": config.default_type,
@@ -110,6 +111,8 @@ class BybitClient:
 
     def _require_demo_endpoint(self) -> None:
         exchange = self._exchange
+        if not isinstance(exchange.urls, dict) or not isinstance(exchange.options, dict):
+            raise BybitSnapshotError("demo_identity: missing REST endpoint configuration")
         template = exchange.urls.get("api", {}).get("private", "")
         hostname = getattr(exchange, "hostname", "")
         endpoint = template.replace("{hostname}", hostname)
@@ -130,7 +133,8 @@ class BybitClient:
         if cfg.subaccount_id and cfg.subaccount_id != cfg.expected_demo_uid:
             raise BybitSnapshotError("demo_identity: conflicting selected account identifiers")
         key_info = self._v5_result(
-            await self._exchange.private_get_v5_user_query_api(), "demo_key_info"
+            # CCXT Entry is annotated as dict but delegates to async request (regression tested).
+            await self._exchange.private_get_v5_user_query_api(), "demo_key_info"  # ty: ignore[invalid-await]
         )
         uid = str(key_info.get("userID", ""))
         if (
@@ -140,10 +144,11 @@ class BybitClient:
         ):
             raise BybitSnapshotError("demo_identity: authenticated UID, key or UTA does not match")
         account_info = self._v5_result(
-            await self._exchange.private_get_v5_account_info(), "demo_account_info"
+            await self._exchange.private_get_v5_account_info(), "demo_account_info"  # ty: ignore[invalid-await]
         )
         try:
-            margin_status = int(account_info.get("unifiedMarginStatus"))
+            raw_margin_status = account_info.get("unifiedMarginStatus")
+            margin_status = int(raw_margin_status) if raw_margin_status is not None else None
         except (TypeError, ValueError):
             margin_status = None
         if margin_status not in (3, 4, 5, 6):
@@ -162,7 +167,7 @@ class BybitClient:
         if not self.demo_identity_verified:
             raise BybitSnapshotError("demo_wallet: authenticated Demo identity not verified")
         result = self._v5_result(
-            await self._exchange.private_get_v5_account_wallet_balance({"accountType": "UNIFIED"}),
+            await self._exchange.private_get_v5_account_wallet_balance({"accountType": "UNIFIED"}),  # ty: ignore[invalid-await]
             "demo_wallet",
         )
         accounts = result.get("list")
@@ -350,7 +355,7 @@ class BybitClient:
             if not isinstance(raw, dict):
                 raise BybitError("Invalid balance response shape")
             total, free, used = (raw.get(field) for field in ("total", "free", "used"))
-            if not all(isinstance(v, dict) for v in (total, free, used)):
+            if not isinstance(total, dict) or not isinstance(free, dict) or not isinstance(used, dict):
                 raise BybitError("Incomplete provider balance inventory")
             for cur, tot_val in total.items():
                 if not isinstance(cur, str) or not cur:
@@ -394,6 +399,7 @@ class BybitClient:
                     continue  # Explicit zero is the only supported inactive row.
                 symbol = p.get("symbol")
                 _required_text(symbol, "position symbol")
+                assert isinstance(symbol, str)
                 side = _required_text(p.get("side"), "position side",
                                       ("buy", "sell", "long", "short"))
                 key = (symbol, side)
@@ -436,12 +442,14 @@ class BybitClient:
                     raise BybitError("Invalid native order row")
                 order_id = o.get("id")
                 _required_text(order_id, "order identity")
+                assert isinstance(order_id, str)
                 # Provider IDs are opaque and may be case sensitive.
                 if order_id in seen:
                     raise BybitError("Duplicate native open order")
                 seen.add(order_id)
                 native_symbol = o.get("symbol")
                 _required_text(native_symbol, "order symbol")
+                assert isinstance(native_symbol, str)
                 native_side = _required_text(o.get("side"), "order side", ("buy", "sell"))
                 native_type = _required_text(o.get("type"), "order type",
                                              ("market", "limit"))
@@ -490,6 +498,8 @@ class BybitClient:
     ) -> BybitOrderData:
         """Places a single order on Bybit."""
         self._assert_execution_allowed("create_order")
+        if order_type not in ("market", "limit") or side not in ("buy", "sell"):
+            raise BybitInvalidOrderError("Unsupported order type or side")
         order_params: dict[str, Any] = dict(params or {})
         if reduce_only:
             order_params["reduceOnly"] = True
@@ -552,6 +562,8 @@ class BybitClient:
     ) -> BybitOrderData:
         """Natively amends an open order on Bybit."""
         self._assert_execution_allowed("edit_order")
+        if order_type not in ("market", "limit") or side not in ("buy", "sell"):
+            raise BybitInvalidOrderError("Unsupported order type or side")
         try:
             o = await self._exchange.edit_order(
                 id=order_id,

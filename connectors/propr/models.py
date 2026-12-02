@@ -25,7 +25,8 @@ def finite_decimal(value: object) -> Decimal:
     if not result.is_finite():
         raise ValueError("Provider decimal must be finite")
     digits = result.as_tuple().digits
-    if len(digits) > 256 or abs(result.as_tuple().exponent) > 1000:
+    exponent = result.as_tuple().exponent
+    if not isinstance(exponent, int) or len(digits) > 256 or abs(exponent) > 1000:
         raise ValueError("Provider decimal exceeds bounded precision or exponent")
     return result
 

@@ -1,10 +1,9 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false, reportOptionalMemberAccess=false, reportOptionalCall=false, reportInvalidTypeForm=false
 """Bybit Live Broker adapter implementing ML4T AsyncBrokerProtocol."""
 from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from connectors.bybit.client import BybitClient
 from connectors.bybit.config import BybitConfig, Environment, Mode
@@ -14,12 +13,16 @@ from connectors.bybit.models import (
     BybitInvalidOrderError,
     BybitOrderData,
 )
-try:
+if TYPE_CHECKING:
     from ml4t.backtest.types import Order, OrderSide, OrderStatus, OrderType, Position
     from ml4t.live.protocols import AsyncBrokerProtocol, ExecutionCapability
-except ImportError:
-    Order = OrderSide = OrderStatus = OrderType = Position = None  # type: ignore
-    AsyncBrokerProtocol = ExecutionCapability = None  # type: ignore
+else:
+    try:
+        from ml4t.backtest.types import Order, OrderSide, OrderStatus, OrderType, Position
+        from ml4t.live.protocols import AsyncBrokerProtocol, ExecutionCapability
+    except ImportError:
+        Order = OrderSide = OrderStatus = OrderType = Position = None
+        AsyncBrokerProtocol = ExecutionCapability = None
 
 def _require_ml4t() -> None:
     if AsyncBrokerProtocol is None:

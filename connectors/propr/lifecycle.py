@@ -39,6 +39,8 @@ class FakeLifecycleVenue(FakeVenue):
         return result.status if isinstance(result, FakeOrderResult) else result
 
 class FakeLifecycleGateway(FakeExecutionGateway):
+    venue: FakeLifecycleVenue
+
     def __init__(self, journal, venue, registry):
         if type(venue) is not FakeLifecycleVenue:
             raise PermissionError("Lifecycle only supports fake venue")

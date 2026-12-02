@@ -1,6 +1,7 @@
 """Fail-closed state gates and manually resettable kill switch."""
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import NoReturn
 
 @dataclass(frozen=True)
 class RiskSnapshot:
@@ -22,7 +23,8 @@ class RiskGate:
     def evaluate(self, snapshot: RiskSnapshot):
         if self.halted:
             raise PermissionError(self.reason)
-        if any(x is None for x in (snapshot.equity, snapshot.available_margin, snapshot.leverage, snapshot.daily_loss)):
+        if (snapshot.equity is None or snapshot.available_margin is None
+                or snapshot.leverage is None or snapshot.daily_loss is None):
             self.trip("Missing risk/account data")
         if not all((snapshot.market_fresh, snapshot.reconciled, snapshot.websocket_healthy)):
             self.trip("Stale or unreconciled state")
@@ -30,7 +32,7 @@ class RiskGate:
             self.trip("Risk threshold exceeded")
         return True
 
-    def trip(self, reason):
+    def trip(self, reason: str) -> NoReturn:
         self.halted = True
         self.reason = reason
         raise PermissionError(reason)

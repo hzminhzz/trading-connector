@@ -1,7 +1,7 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false
 """Bybit connector data models and structured error hierarchies."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
@@ -53,7 +53,7 @@ class BybitBalance:
     total: Decimal
     free: Decimal
     used: Decimal
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ class BybitPositionData:
     unrealized_pnl: Decimal | None
     leverage: Decimal | None
     liquidation_price: Decimal | None
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]
 
 
 @dataclass(frozen=True)
@@ -81,5 +81,5 @@ class BybitOrderData:
     filled_quantity: Decimal
     status: str
     timestamp: int | None
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]
     average: Decimal | None = None

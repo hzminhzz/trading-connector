@@ -39,7 +39,7 @@ class FakeVenue:
     """No HTTP, network or real account; configurable deterministic outcomes."""
     def __init__(self):
         self.orders = {}
-        self.outcome = FakeOrderResult("open", Decimal(0))
+        self.outcome: FakeOrderResult | str = FakeOrderResult("open", Decimal(0))
         self.batch_outcomes = None
         self.calls = []
 
