@@ -264,9 +264,10 @@ class VestClient:
 
     async def mint_account_token(self, account_id: str) -> dict[str, Any]:
         """Mint a per-account JWT from the user token. Kept in memory only."""
-        account_id = self._resolve_account(account_id)
-        if account_id is None:
+        resolved_account = self._resolve_account(account_id)
+        if resolved_account is None:
             raise ValueError("account_id required")
+        account_id = resolved_account
         data = await self._request("POST", _MINT_PATH, body={"accountId": account_id})
         if not isinstance(data, dict) or not isinstance(data.get("accessToken"), str):
             raise VestResponseError("Vest account-token response had no accessToken")

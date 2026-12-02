@@ -94,7 +94,7 @@ class TokenBridge:
                 else:
                     self._reply(404, {"error": "not found"})
 
-            def log_message(self, *_args: object) -> None:
+            def log_message(self, format: str, *args: object) -> None:
                 """Never log request lines; they may carry credentials."""
 
         self._server = ThreadingHTTPServer((host, port), Handler)

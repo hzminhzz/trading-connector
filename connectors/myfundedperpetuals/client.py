@@ -151,12 +151,15 @@ class MyFundedPerpetualsClient:
         items = tuple(parser(row) for row in data)
         has_more = payload.get("has_more") is True
         next_value = payload.get("next_cursor")
-        if has_more and not isinstance(next_value, str):
-            raise MyFundedPerpetualsError("Provider reported more pages without a cursor")
+        next_cursor = None
+        if has_more:
+            if not isinstance(next_value, str):
+                raise MyFundedPerpetualsError("Provider reported more pages without a cursor")
+            next_cursor = PageCursor(next_value, scope)
         return Page(
             items=items,
             has_more=has_more,
-            next_cursor=PageCursor(next_value, scope) if has_more else None,
+            next_cursor=next_cursor,
             scope=scope,
         )
 
@@ -473,6 +476,8 @@ class MyFundedPerpetualsClient:
         if status in (200, 201):
             data = payload.get("data") if isinstance(payload, Mapping) else None
             try:
+                if not isinstance(data, Mapping):
+                    raise ValueError("Order response data is not an object")
                 order = Order.from_payload(data)
             except (TypeError, ValueError) as exc:
                 order_id = data.get("id") if isinstance(data, Mapping) else None

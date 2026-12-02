@@ -7,7 +7,6 @@ import argparse
 import asyncio
 from datetime import datetime, timezone
 import math
-from pathlib import Path
 from typing import Any
 
 from ml4t.backtest import Strategy
@@ -80,7 +79,7 @@ async def run_deployment(mode: str = "shadow", once: bool = True, capital: float
     raw_broker = ProprLiveBroker(client=ProprClient())
     safe = SafeBroker(raw_broker, LiveRiskConfig(
         execution_mode=mode,
-        state_file=Path(f".ml4t_mechanical_premia_{mode}.json"),
+        state_file=f".ml4t_mechanical_premia_{mode}.json",
         max_order_value=50000.0, max_position_value=50000.0,
         max_total_exposure=100000.0,
         allowed_assets={f"{asset.replace('xyz:', 'XYZ:')}_{sleeve}" for asset in ASSETS.values() for sleeve in ("H", "D")},
@@ -92,16 +91,17 @@ async def run_deployment(mode: str = "shadow", once: bool = True, capital: float
             # ATRs exercise each sleeve's sizing/rebalance path without claiming
             # to be live market signals.
             timestamp = datetime.now(timezone.utc)
+            prices = dict(zip(ASSETS.values(), (5000.0, 18000.0)))
             data = {
                 asset: {"close": close, "signals": {
                     "h_enter": True, "d_enter": True,
                     "last_h_atr": close * 0.01, "last_d_atr": close * 0.02,
                 }}
-                for asset, close in zip(ASSETS.values(), (5000.0, 18000.0))
+                for asset, close in prices.items()
             }
-            for asset, bar in data.items():
-                safe.record_market_snapshot(f"{asset}_H", bar["close"])
-                safe.record_market_snapshot(f"{asset}_D", bar["close"])
+            for asset, close in prices.items():
+                safe.record_market_snapshot(f"{asset}_H", close)
+                safe.record_market_snapshot(f"{asset}_D", close)
             from ml4t.live.wrappers import ThreadSafeBrokerWrapper
             wrapped = ThreadSafeBrokerWrapper(safe, asyncio.get_running_loop())
             await asyncio.to_thread(strategy.on_data, timestamp, data, {}, wrapped)

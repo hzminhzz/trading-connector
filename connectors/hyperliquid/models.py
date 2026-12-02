@@ -1,8 +1,7 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false
-# type: ignore
 """Hyperliquid connector data models and structured error hierarchies."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
@@ -42,7 +41,7 @@ class HyperliquidBalance:
     total: Decimal
     free: Decimal
     used: Decimal
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]
 
 
 @dataclass(frozen=True)
@@ -55,7 +54,7 @@ class HyperliquidPositionData:
     unrealized_pnl: Decimal | None
     leverage: Decimal | None
     liquidation_price: Decimal | None
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]
 
 
 @dataclass(frozen=True)
@@ -70,4 +69,4 @@ class HyperliquidOrderData:
     filled_quantity: Decimal
     status: str
     timestamp: int | None
-    raw: dict[str, Any]
+    raw: Mapping[str, Any]

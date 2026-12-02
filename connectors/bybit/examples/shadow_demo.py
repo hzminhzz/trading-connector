@@ -24,7 +24,7 @@ async def main() -> None:
         max_position_value=2500.0,
         max_total_exposure=5000.0,
         allowed_assets={"BTC/USDT", "BTC/USDT:USDT", "ETH/USDT", "ETH/USDT:USDT"},
-        state_file=Path(".ml4t_bybit_shadow_state.json"),
+        state_file=".ml4t_bybit_shadow_state.json",
     )
 
     safe_broker = SafeBroker(raw_broker, risk_config)

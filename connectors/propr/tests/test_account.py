@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from connectors.propr.account import ReadOnlyAccount, parse_account
-from connectors.propr.config import ProprConfig
+from connectors.propr.config import Environment, ProprConfig
 from connectors.propr.rest import RemoteAPIError
 
 
@@ -37,7 +37,7 @@ def test_read_only_account_binding_and_no_mutations():
         raise AssertionError("Unexpected endpoint")
     async def run():
         reader = ReadOnlyAccount(
-            ProprConfig("production", account_id="selected", api_key="pk_live_dummy"),
+            ProprConfig(Environment.PRODUCTION, account_id="selected", api_key="pk_live_dummy"),
             httpx.MockTransport(handler),
         )
         try:
@@ -71,7 +71,7 @@ def test_unique_funded_account_can_be_discovered():
 
     async def run():
         reader = ReadOnlyAccount(
-            ProprConfig("production", api_key="pk_live_dummy"),
+            ProprConfig(Environment.PRODUCTION, api_key="pk_live_dummy"),
             httpx.MockTransport(handler),
         )
         try:
@@ -98,7 +98,7 @@ def test_account_not_auto_selected_when_discovery_is_ambiguous():
 
     async def run():
         reader = ReadOnlyAccount(
-            ProprConfig("production", api_key="pk_live_dummy"),
+            ProprConfig(Environment.PRODUCTION, api_key="pk_live_dummy"),
             httpx.MockTransport(handler),
         )
         try:

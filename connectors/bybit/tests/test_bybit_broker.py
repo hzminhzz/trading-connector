@@ -2,6 +2,7 @@
 # type: ignore
 """Contract and lifecycle tests for BybitLiveBroker implementing AsyncBrokerProtocol."""
 import asyncio
+from dataclasses import replace
 from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock
 
@@ -233,13 +234,12 @@ def test_pending_orders_filtered_by_asset(broker, mock_client):
 
 def test_parse_order_uses_average_fill_price(broker):
     def data(**kw):
-        base = dict(
+        base = BybitOrderData(
             order_id="o1", client_order_id=None, symbol="XRP/USDT:USDT", side="buy",
             order_type="market", price=None, quantity=Decimal("5"),
             filled_quantity=Decimal("5"), status="filled", timestamp=1700000000000, raw={},
         )
-        base.update(kw)
-        return BybitOrderData(**base)
+        return replace(base, **kw)
 
     # Bybit's `price` on a market order is not the execution price.
     assert broker._parse_order(data(price=Decimal("1.1475"), average=Decimal("1.0928"))).filled_price == 1.0928

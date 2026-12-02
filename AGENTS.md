@@ -31,6 +31,15 @@ Read [provider draft disposition](docs/PROVIDER-DRAFT-DISPOSITION-20261107.md) b
 - Use Decimal for quantities and prices at provider boundaries; preserve raw IDs and timestamp evidence.
 - Keep REST command transport separate from WebSocket state-event ingestion and market-data feeds.
 
+## Engineering verification
+
+Use Python 3.14 by default and retain Python 3.13 compatibility. Run the locked
+`uv run --locked --extra test --extra ml4t python scripts/verify_types.py` gate
+and the complete offline suite (`python -m pytest -q connectors scripts/test_verify_types.py`
+in that same locked environment). See [Python verification](docs/PYTHON-TYPES.md).
+Do not narrow checker coverage, execute legacy deployment scripts for type
+verification, or treat engineering acceptance as trading authorization.
+
 ## Verification stages
 1. Unit tests with synthetic API responses and mock clients (`pytest connectors/propr/tests`).
 2. Protocol conformance: `ProprLiveBroker` conforms to `AsyncBrokerProtocol`.

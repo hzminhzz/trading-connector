@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 
 import sys
+from importlib import import_module
 import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +19,7 @@ from ml4t.live.safety import LiveRiskConfig, SafeBroker
 QUANT_RESEARCH = Path("/home/quant/dev/quant/quant-research")
 sys.path.insert(0, str(QUANT_RESEARCH / "promote" / "rsi_30_50_spy" / "src"))
 
-from independent_seven_native_features import rsi_30_50
+rsi_30_50 = import_module("independent_seven_native_features").rsi_30_50
 from connectors.propr.ml4t_bridge import ProprLiveBroker
 from propr_sdk import ProprClient
 
@@ -103,7 +104,7 @@ async def run_deployment(mode: str = "shadow", once: bool = True, capital: float
     strategy.warmup(warmup_df)
     print(f"Loaded {len(warmup_df)} SPY daily bars; last close=${warmup_df['close'][-1]:.2f}")
     broker = SafeBroker(ProprLiveBroker(client=ProprClient()), LiveRiskConfig(
-        execution_mode=mode, state_file=Path(f".ml4t_rsi_spy_{mode}.json"),
+        execution_mode=mode, state_file=f".ml4t_rsi_spy_{mode}.json",
         max_order_value=50000.0, max_position_value=50000.0, max_total_exposure=100000.0,
         allowed_assets={ASSET, "SP500", "SPY/USDC"}))
     if once:

@@ -5,7 +5,9 @@ market feeds; no guessed prop rule or synthetic risk state can arm remote orders
 """
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import NoReturn
 
+from .account import AccountSnapshot
 from .models import finite_decimal
 
 
@@ -37,7 +39,7 @@ class PropLimits:
 
 @dataclass(frozen=True)
 class PropRiskEvidence:
-    account: object
+    account: AccountSnapshot
     native_asset: str
     market_price: Decimal | None
     gross_notional_before: Decimal | None
@@ -63,7 +65,7 @@ class PropRiskGate:
         self.halted = True
         self.reason = "Unqualified startup"
 
-    def trip(self, reason):
+    def trip(self, reason: str) -> NoReturn:
         self.halted = True
         self.reason = reason
         if self.journal is not None:
@@ -103,6 +105,15 @@ class PropRiskGate:
         )
         if any(x is None or not x.is_finite() for x in required):
             self.trip("Missing or invalid account/margin inputs")
+        # The aggregate validation above rejects every missing value.
+        assert account.equity is not None
+        assert account.buying_power is not None
+        assert account.margin_used is not None
+        assert evidence.market_price is not None
+        assert evidence.gross_notional_before is not None
+        assert evidence.leverage is not None
+        assert evidence.day_start_equity is not None
+        assert evidence.high_water_equity is not None
         if account.equity <= self.limits.equity_floor:
             self.trip("Account equity floor breached")
         if evidence.day_start_equity - account.equity >= self.limits.max_daily_loss:

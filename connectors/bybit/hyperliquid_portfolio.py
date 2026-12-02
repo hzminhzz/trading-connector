@@ -223,6 +223,8 @@ def match_bybit_market(symbol: str, markets: dict[str, Any]) -> dict[str, Any]:
     lot = info.get("lotSizeFilter")
     tick = info.get("priceFilter")
     try:
+        if not isinstance(lot, dict) or not isinstance(tick, dict):
+            raise ValueError("BAD_PRECISION")
         qty_step = _decimal(lot["qtyStep"])
         min_qty = _decimal(lot["minOrderQty"])
         min_notional = _decimal(lot["minNotionalValue"])

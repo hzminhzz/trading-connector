@@ -48,7 +48,7 @@ def test_timeout_freezes_openings_and_reconciles(tmp_path):
 def test_real_transport_rejected(tmp_path):
     journal, _, _ = setup(tmp_path)
     with pytest.raises(PermissionError):
-        FakeExecutionGateway(journal, object(), {})
+        FakeExecutionGateway(journal, object(), {})  # ty: ignore[invalid-argument-type] -- intentional invalid venue
     journal.close()
 
 

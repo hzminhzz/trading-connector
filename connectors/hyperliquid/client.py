@@ -1,14 +1,13 @@
-# pyright: reportMissingTypeArgument=false, reportUnknownParameterType=false, reportUnknownVariableType=false, reportUnknownMemberType=false, reportMissingImports=false
-# type: ignore
 """Asynchronous CCXT transport client for Hyperliquid DEX."""
 from __future__ import annotations
 
 import logging
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 import ccxt
 import ccxt.async_support as ccxta
+from ccxt.base.types import ConstructorArgs
 
 from connectors.hyperliquid.config import Environment, HyperliquidConfig, Mode
 from connectors.hyperliquid.models import (
@@ -27,6 +26,12 @@ from connectors.hyperliquid.models import (
 logger = logging.getLogger(__name__)
 
 
+class _HyperliquidArgs(ConstructorArgs, total=False):
+    """CCXT Hyperliquid adds its vault selector to the shared constructor keys."""
+
+    vaultAddress: str
+
+
 def _strict_decimal(value: object, field: str) -> Decimal:
     """Reject absent, bool, malformed or non-finite provider finance."""
     if value is None or isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
@@ -35,7 +40,9 @@ def _strict_decimal(value: object, field: str) -> Decimal:
         result = Decimal(str(value))
     except (ValueError, ArithmeticError) as exc:
         raise HyperliquidError(f"Invalid provider {field}") from exc
-    if not result.is_finite() or len(result.as_tuple().digits) > 256 or abs(result.as_tuple().exponent) > 1000:
+    exponent = result.as_tuple().exponent
+    if (not result.is_finite() or not isinstance(exponent, int)
+            or len(result.as_tuple().digits) > 256 or abs(exponent) > 1000):
         raise HyperliquidError(f"Invalid provider {field}")
     return result
 
@@ -59,7 +66,7 @@ class HyperliquidClient:
         if exchange is not None:
             self._exchange = exchange
         else:
-            exchange_params: dict[str, Any] = {
+            exchange_params: _HyperliquidArgs = {
                 "enableRateLimit": True,
                 "options": {
                     "defaultType": config.default_type,
@@ -116,7 +123,7 @@ class HyperliquidClient:
             if not isinstance(raw, dict):
                 raise HyperliquidError("Invalid balance response shape")
             total, free, used = (raw.get(field) for field in ("total", "free", "used"))
-            if not all(isinstance(v, dict) for v in (total, free, used)):
+            if not isinstance(total, dict) or not isinstance(free, dict) or not isinstance(used, dict):
                 raise HyperliquidError("Incomplete provider balance inventory")
             for cur, tot_val in total.items():
                 if not isinstance(cur, str) or not cur:
@@ -157,6 +164,7 @@ class HyperliquidClient:
                     continue  # Explicit zero is the only supported inactive row.
                 symbol = p.get("symbol")
                 _required_text(symbol, "position symbol")
+                assert isinstance(symbol, str)
                 side = _required_text(p.get("side"), "position side",
                                       ("buy", "sell", "long", "short"))
                 key = (symbol, side)
@@ -196,12 +204,14 @@ class HyperliquidClient:
                     raise HyperliquidError("Invalid native order row")
                 order_id = o.get("id")
                 _required_text(order_id, "order identity")
+                assert isinstance(order_id, str)
                 # Provider IDs are opaque and may be case sensitive.
                 if order_id in seen:
                     raise HyperliquidError("Duplicate native open order")
                 seen.add(order_id)
                 native_symbol = o.get("symbol")
                 _required_text(native_symbol, "order symbol")
+                assert isinstance(native_symbol, str)
                 native_side = _required_text(o.get("side"), "order side", ("buy", "sell"))
                 native_type = _required_text(o.get("type"), "order type",
                                              ("market", "limit"))
@@ -233,8 +243,8 @@ class HyperliquidClient:
     async def create_order(
         self,
         symbol: str,
-        side: str,
-        order_type: str,
+        side: Literal["buy", "sell"],
+        order_type: Literal["market", "limit"],
         amount: float,
         price: float | None = None,
         reduce_only: bool = False,
@@ -294,8 +304,8 @@ class HyperliquidClient:
         self,
         order_id: str,
         symbol: str,
-        order_type: str,
-        side: str,
+        order_type: Literal["market", "limit"],
+        side: Literal["buy", "sell"],
         amount: float | None = None,
         price: float | None = None,
         params: dict[str, Any] | None = None,

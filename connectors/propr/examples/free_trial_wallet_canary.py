@@ -296,8 +296,10 @@ def run(args) -> dict:
         raise PermissionError("AUDIT_DIR_NOT_PRIVATE")
     # Import account and SDK only after explicit authorization and filesystem
     # idempotency are established; never select another account automatically.
-    from copytrade_pm.pm_sources import _resolved_identity
-    from copytrade_pm.pm_e4_prospective import _guarded_info
+    from importlib import import_module
+
+    _resolved_identity = import_module("copytrade_pm.pm_sources")._resolved_identity
+    _guarded_info = import_module("copytrade_pm.pm_e4_prospective")._guarded_info
     from propr_sdk import ProprClient
     from dotenv import dotenv_values
 

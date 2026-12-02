@@ -5,18 +5,19 @@ import asyncio
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Protocol
 from urllib.parse import urlencode
 
 from websockets.exceptions import ConnectionClosed
 
-from .client import MyFundedPerpetualsClient
 from .config import MyFundedPerpetualsConfig
 from .models import (
     Account,
     Fill,
     MyFundedPerpetualsError,
     Order,
+    Page,
+    PageCursor,
     Position,
     StreamProtocolError,
     StreamStaleError,
@@ -50,10 +51,19 @@ class ReconciliationResult:
     reason: str | None = None
 
 
+class _ReconciliationClient(Protocol):
+    """Read-only REST capabilities required for reconciliation."""
+
+    async def list_positions(self, *, status: str = "open") -> Page: ...
+    async def list_orders(self, *, status: str | None = None) -> Page: ...
+    async def get_order(self, order_id: str) -> Order: ...
+    async def list_fills(self, *, limit: int = 50, cursor: PageCursor | None = None) -> Page: ...
+
+
 class AccountReconciler:
     """Bounded REST recovery; a failure leaves state explicitly uncertain."""
 
-    def __init__(self, client: MyFundedPerpetualsClient, *, max_fill_pages: int = 10) -> None:
+    def __init__(self, client: _ReconciliationClient, *, max_fill_pages: int = 10) -> None:
         self.client = client
         self.max_fill_pages = max_fill_pages
 
@@ -149,7 +159,7 @@ class AccountStream:
     def __init__(
         self,
         config: MyFundedPerpetualsConfig,
-        client: MyFundedPerpetualsClient,
+        client: _ReconciliationClient,
         *,
         connect: Callable[..., Any] | None = None,
         idle_timeout: float = 45.0,

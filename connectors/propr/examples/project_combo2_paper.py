@@ -14,7 +14,9 @@ from connectors.propr.combo2_paper_projection import Combo2PaperProjection
 
 
 def verified_projection(paper_root: Path, run_id: str, sqlite_path: Path) -> dict:
-    from copytrade_pm.pm_combo2 import Combo2PaperTracker
+    from importlib import import_module
+
+    Combo2PaperTracker = import_module("copytrade_pm.pm_combo2").Combo2PaperTracker
 
     manifest_path = paper_root / run_id / "manifest.json"
     if manifest_path.is_symlink() or not manifest_path.is_file():

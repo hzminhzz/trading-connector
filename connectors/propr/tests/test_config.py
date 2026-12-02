@@ -24,7 +24,7 @@ def test_invalid_identity_fails_closed(kwargs):
 
 
 def test_production_and_challenge_accounts_are_not_asserted_paper():
-    cfg = ProprConfig("production", mode="shadow", account_id="explicit")
+    cfg = ProprConfig(Environment.PRODUCTION, mode=Mode.SHADOW, account_id="explicit")
     with pytest.raises(PermissionError, match="not independently verified"):
         cfg.assert_paper_trading()
     with pytest.raises(PermissionError):

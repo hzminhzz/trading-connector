@@ -3,23 +3,31 @@
 Binance spot BTC/ETH 1m bars are a reference feed, NOT Propr execution marks.
 Trading and risk must not assume the two markets have identical prices.
 """
+from __future__ import annotations
+
 import asyncio
 from datetime import UTC, datetime
 import json
+from typing import TYPE_CHECKING
 
 from .state import UnknownOutcome
 
-try:
+if TYPE_CHECKING:
     from ml4t.specs.lifecycle import (
         BarPayload, EventCompletion, LifecycleVersion, MarketEvent, MarketEventKind,
     )
-except ImportError:  # ML4T is an optional integration
-    BarPayload = EventCompletion = LifecycleVersion = MarketEvent = MarketEventKind = None
+else:
+    try:
+        from ml4t.specs.lifecycle import (
+            BarPayload, EventCompletion, LifecycleVersion, MarketEvent, MarketEventKind,
+        )
+    except ImportError:  # ML4T is an optional integration
+        BarPayload = EventCompletion = LifecycleVersion = MarketEvent = MarketEventKind = None
 
 
 def _require_ml4t():
     if MarketEvent is None:
-        raise ImportError("Optional dependency ml4t-live==0.1.2 is required")
+        raise ImportError("Optional dependency ml4t-live is required")
 
 
 class ValidatedExternalFeed:

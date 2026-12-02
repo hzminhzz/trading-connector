@@ -1,27 +1,39 @@
-"""Optional ML4T 0.1.2 shadow adapter and strategy compatibility boundary.
+"""Optional ML4T shadow adapter and strategy compatibility boundary.
 
 Every ML4T intent becomes an audited shadow decision; remote mutations remain disabled.
 """
+from __future__ import annotations
+
 import asyncio
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from .account import AccountSnapshot
 from .execution import OrderRequest
+from .inventory import Inventory
 from .models import OrderStatus as NativeStatus, one_way_positions
 from .state import IntentJournal, UnknownOutcome, new_ulid
 
-try:
+if TYPE_CHECKING:
     from ml4t.backtest import Strategy
     from ml4t.live.protocols import (
         AsyncBrokerProtocol, ExecutionCapability, Order, OrderSide,
         OrderType, Position,
     )
     from ml4t.backtest.types import OrderStatus as ML4TOrderStatus
-except ImportError:
-    Strategy = AsyncBrokerProtocol = ExecutionCapability = Order = OrderSide = OrderType = Position = None
-    ML4TOrderStatus = None
+else:
+    try:
+        from ml4t.backtest import Strategy
+        from ml4t.live.protocols import (
+            AsyncBrokerProtocol, ExecutionCapability, Order, OrderSide,
+            OrderType, Position,
+        )
+        from ml4t.backtest.types import OrderStatus as ML4TOrderStatus
+    except ImportError:
+        Strategy = AsyncBrokerProtocol = ExecutionCapability = Order = OrderSide = OrderType = Position = None
+        ML4TOrderStatus = None
 
 try:
     from propr_sdk import ProprClient
@@ -33,7 +45,7 @@ except ImportError:
 
 def _require_ml4t():
     if AsyncBrokerProtocol is None:
-        raise ImportError("Optional dependency ml4t-live==0.1.2 not installed")
+        raise ImportError("Optional dependency ml4t-live not installed")
 
 
 def _time(value):
@@ -109,8 +121,8 @@ class ML4TShadowBroker:
         self.shadow = shadow_gateway
         self.registry = registry
         self.reconciler = reconciler
-        self._account = None
-        self._inventory = None
+        self._account: AccountSnapshot | None = None
+        self._inventory: Inventory | None = None
         self._connected = False
 
     @property
@@ -214,13 +226,13 @@ class ML4TShadowBroker:
 
     async def get_account_value_async(self) -> float:
         self._assert_ready()
-        if self._account.equity is None:
+        if self._account is None or self._account.equity is None:
             raise UnknownOutcome("Equity unavailable")
         return float(self._account.equity)
 
     async def get_cash_async(self) -> float:
         self._assert_ready()
-        if self._account.buying_power is None:
+        if self._account is None or self._account.buying_power is None:
             raise UnknownOutcome("Available funds unavailable")
         # ML4T cash proxy here means availableBalance, NOT spot cash balance.
         return float(self._account.buying_power)
@@ -230,6 +242,8 @@ class ML4TShadowBroker:
         limit_price: float | None = None, stop_price: float | None = None, **kwargs: Any,
     ):
         self._assert_ready()
+        if self._account is None or self._inventory is None:
+            raise UnknownOutcome("Account or inventory unavailable")
         if kwargs:
             raise ValueError("Unsupported execution parameters")
         if stop_price is not None:
@@ -294,7 +308,7 @@ class ML4TShadowBroker:
 
 
 class ProprLiveBroker:
-    """Live ML4T 0.1.2 AsyncBrokerProtocol adapter powered directly by ProprClient."""
+    """ML4T adapter powered by the mutation-disabled ProprClient boundary."""
 
     def __init__(
         self,
@@ -381,7 +395,8 @@ class ProprLiveBroker:
                 entry_time=_time(created_str),
                 current_price=mark_px,
             )
-            pos._position_id = p.get("positionId")
+            # Provider extension on ML4T's open position model, read with getattr.
+            setattr(pos, "_position_id", p.get("positionId"))
             new_positions[asset] = pos
             new_positions[base_sym] = pos
         self._positions = new_positions

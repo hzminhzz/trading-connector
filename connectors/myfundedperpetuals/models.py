@@ -363,6 +363,7 @@ class AccountRisk:
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any]) -> AccountRisk:
         payload = _mapping(payload, "risk")
+        requirements = payload.get("requirements")
         missing = payload.get("missing_markets")
         if not isinstance(missing, list) or not all(isinstance(m, str) for m in missing):
             raise ValueError("risk.missing_markets is not a string array")
@@ -395,9 +396,7 @@ class AccountRisk:
             remaining_profit_equity=optional_decimal(
                 payload.get("remaining_profit_equity"), "risk.remaining_profit_equity"
             ),
-            requirements=payload.get("requirements")
-            if isinstance(payload.get("requirements"), Mapping)
-            else {},
+            requirements=requirements if isinstance(requirements, Mapping) else {},
             raw=payload,
         )
 
@@ -456,6 +455,7 @@ class TradingPolicy:
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any]) -> TradingPolicy:
         payload = _mapping(payload, "policy")
+        limits = payload.get("limits")
         rules = payload.get("account_rules")
         return cls(
             account_id=_text(payload, "account_id", "policy"),
@@ -473,7 +473,7 @@ class TradingPolicy:
                 payload.get("maximum_total_notional_usd"),
                 "policy.maximum_total_notional_usd",
             ),
-            limits=payload.get("limits") if isinstance(payload.get("limits"), Mapping) else {},
+            limits=limits if isinstance(limits, Mapping) else {},
             account_rules=tuple(r for r in rules if isinstance(r, Mapping))
             if isinstance(rules, list)
             else (),

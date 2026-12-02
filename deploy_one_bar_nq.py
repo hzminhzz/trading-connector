@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -89,7 +88,7 @@ async def run_deployment(mode="shadow", once=True, capital=None):
         raise RuntimeError(f"Need at least 51 complete 30-minute bars; received {len(bars)}")
     strategy = OneBarNqStrategy(capital=capital, submit_orders=(mode == "live"))
     risk = SafeBroker(ProprLiveBroker(client=ProprClient()), LiveRiskConfig(
-        execution_mode=mode, state_file=Path(f".ml4t_one_bar_nq_{mode}.json"),
+        execution_mode=mode, state_file=f".ml4t_one_bar_nq_{mode}.json",
         max_order_value=1000.0, max_position_value=1000.0, max_total_exposure=1000.0,
         allowed_assets={ASSET, "NQ/USDC"},
     ))

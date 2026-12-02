@@ -184,10 +184,13 @@ def confirm_source(
     signal: dict, research_root: Path, *, later: Path, reader=None
 ) -> dict:
     """Fresh read-only aggregate all matching manager subaccounts, no equity claim."""
-    from copytrade_pm.pm_sources import _resolved_identity
-    from copytrade_pm.pm_e4_prospective import _subaccount_roster
-    from copytrade_pm.pm_combo2_rest_capture import read_info
-    from copytrade_pm.pm_combo2_signed_delta import _generation
+    from importlib import import_module
+
+    # Historical optional research integration: do not import at package load.
+    _resolved_identity = import_module("copytrade_pm.pm_sources")._resolved_identity
+    _subaccount_roster = import_module("copytrade_pm.pm_e4_prospective")._subaccount_roster
+    read_info = import_module("copytrade_pm.pm_combo2_rest_capture").read_info
+    _generation = import_module("copytrade_pm.pm_combo2_signed_delta")._generation
 
     api = reader or (lambda query: read_info(query)[0])
     identities = _resolved_identity(research_root)
@@ -414,7 +417,9 @@ def execute_one(
 
 
 def run(args) -> dict:
-    from copytrade_pm.pm_combo2_signed_delta import compare_generations
+    from importlib import import_module
+
+    compare_generations = import_module("copytrade_pm.pm_combo2_signed_delta").compare_generations
 
     batch = compare_generations(args.earlier, args.later)
     available = [s for s in batch["signals"] if s["signal_id"] == args.signal_id]
@@ -434,7 +439,7 @@ def run(args) -> dict:
     now = datetime.now(UTC)
     # The canonical market quote is a separate read-only Hyperliquid /info
     # query, not a price embedded in a vendor's historical source timestamp.
-    from copytrade_pm.pm_e4_prospective import _guarded_info
+    _guarded_info = import_module("copytrade_pm.pm_e4_prospective")._guarded_info
 
     prices, _, _ = _guarded_info({"type": "allMids"})
     target = eligible_signal(available[0], now, _d(prices["HYPE"]))

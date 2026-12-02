@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 FORBIDDEN_SUBSTRINGS = (
     ".env",
@@ -70,7 +71,14 @@ SANDBOX_SUPPORT_FILES = (
     ".repomix/REPO_ATLAS.md",
 )
 
-DOMAIN_VIEWS: dict[str, dict[str, object]] = {
+class DomainView(TypedDict):
+    mode: str
+    seeds: list[str]
+    depth: int
+    include_prefixes: NotRequired[tuple[str, ...]]
+
+
+DOMAIN_VIEWS: dict[str, DomainView] = {
     "core-map": {
         "mode": "map",
         "seeds": [
@@ -254,13 +262,15 @@ def _run_in_isolated_worktree(repo: Path, files: list[str], cmd: list[str]) -> s
 
 def build_skill(repo: Path, *, skill_name: str = "trading-connector-codebase-ref", link_agents: bool = True) -> Path:
     spec = DOMAIN_VIEWS["core-map"]
+    if "include_prefixes" not in spec:
+        raise ValueError("core-map requires explicit include prefixes")
     files = _select_files(
         repo,
         mode="map",
-        targets=list(spec["seeds"]),  # type: ignore[arg-type]
+        targets=list(spec["seeds"]),
         depth=0,
         base_ref="HEAD",
-        include_prefixes=tuple(spec["include_prefixes"]),  # type: ignore[arg-type]
+        include_prefixes=spec["include_prefixes"],
     )
     skill_dir = (repo / ".repomix" / "skills" / skill_name).resolve()
     skill_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -372,11 +382,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.view:
         spec = DOMAIN_VIEWS[args.view]
         mode = str(spec["mode"])
-        targets = list(spec["seeds"]) + targets  # type: ignore[arg-type]
-        depth = int(spec["depth"])  # type: ignore[arg-type]
+        targets = spec["seeds"] + targets
+        depth = spec["depth"]
         raw = spec.get("include_prefixes")
         if raw:
-            include_prefixes = tuple(raw)  # type: ignore[arg-type]
+            include_prefixes = raw
     if not mode:
         parser.error("Either --mode, --view, or --skill is required")
     if not args.output:

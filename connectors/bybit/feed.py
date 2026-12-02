@@ -1,4 +1,3 @@
-# type: ignore
 """Bybit real-time market data feed conforming to ML4T DataFeedProtocol."""
 from __future__ import annotations
 
@@ -6,9 +5,9 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-try:
+if TYPE_CHECKING:
     from ml4t.specs.lifecycle import (
         BarPayload,
         EventCompletion,
@@ -16,8 +15,17 @@ try:
         MarketEvent,
         MarketEventKind,
     )
-except ImportError:
-    BarPayload = EventCompletion = LifecycleVersion = MarketEvent = MarketEventKind = None
+else:
+    try:
+        from ml4t.specs.lifecycle import (
+            BarPayload,
+            EventCompletion,
+            LifecycleVersion,
+            MarketEvent,
+            MarketEventKind,
+        )
+    except ImportError:
+        BarPayload = EventCompletion = LifecycleVersion = MarketEvent = MarketEventKind = None
 
 from connectors.bybit.journal import UnknownOutcome
 

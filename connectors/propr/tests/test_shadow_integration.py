@@ -57,4 +57,4 @@ def test_real_http_mutations_stay_blocked():
 
 def test_nonoverrideable_real_transport_policy():
     with pytest.raises(TypeError):
-        TransportPolicy(allow_mutations=True)
+        TransportPolicy(allow_mutations=True)  # ty: ignore[unknown-argument] -- forbidden override

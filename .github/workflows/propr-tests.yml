@@ -27,14 +27,22 @@ jobs:
           uv run --locked --python ${{ matrix.python }} --extra test python -m pytest -q
           connectors/propr/tests connectors/myfundedperpetuals/tests
           connectors/vanta/tests connectors/vest/tests
+      - name: Locked complete Python type verification
+        run: >-
+          uv run --locked --python ${{ matrix.python }} --extra test --extra ml4t
+          python scripts/verify_types.py
       - name: Full connector suite with optional ML4T
         run: >-
           uv run --locked --python ${{ matrix.python }} --extra test --extra ml4t
-          python -m pytest -q connectors
+          python -m pytest -q connectors scripts/test_verify_types.py
       - name: Static checks
         run: >-
           uv run --locked --python ${{ matrix.python }} --extra test --extra ml4t
-          ruff check connectors propr_sdk.py
+          ruff check connectors propr_sdk.py scripts/verify_types.py scripts/test_verify_types.py
+      - name: Fatal lint across owned scripts
+        run: >-
+          uv run --locked --python ${{ matrix.python }} --extra test --extra ml4t
+          ruff check --select E9,F63,F7,F82 scripts deploy_*.py
       - name: Package build
         if: matrix.python == '3.14'
         run: uv build --python 3.14
