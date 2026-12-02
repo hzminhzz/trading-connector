@@ -352,7 +352,9 @@ def test_authorized_one_shot_replay_to_fake_propr_is_durable_and_never_repeated(
     tmp_path, monkeypatch
 ):
     from types import SimpleNamespace
-    from copytrade_pm import pm_e4_prospective
+    from importlib import import_module
+
+    pm_e4_prospective = import_module("copytrade_pm.pm_e4_prospective")
 
     earlier, later, signal = signal_pair(tmp_path, monkeypatch)
     test_client = FakeTrial()

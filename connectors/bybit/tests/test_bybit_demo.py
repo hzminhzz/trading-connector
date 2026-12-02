@@ -53,9 +53,14 @@ def test_explicit_environment_overrides_legacy_testnet_flag(monkeypatch):
 def test_demo_ccxt_uses_demo_rest_without_sandbox():
     cfg = BybitConfig(environment=Environment.DEMO)
     client = BybitClient(cfg)
-    assert client.exchange.options["enableDemoTrading"] is True
+    options = client.exchange.options
+    assert options is not None
+    assert options["enableDemoTrading"] is True
     assert client.exchange.isSandboxModeEnabled is False
-    urls = client.exchange.urls["api"]
+    exchange_urls = client.exchange.urls
+    assert exchange_urls is not None
+    urls = exchange_urls["api"]
+    assert isinstance(urls, dict)
     assert "api-demo" in urls["private"]
     assert "api-demo" in urls["public"]
 

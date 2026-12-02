@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 import ccxt
 import ccxt.async_support as ccxta
@@ -243,8 +243,8 @@ class HyperliquidClient:
     async def create_order(
         self,
         symbol: str,
-        side: str,
-        order_type: str,
+        side: Literal["buy", "sell"],
+        order_type: Literal["market", "limit"],
         amount: float,
         price: float | None = None,
         reduce_only: bool = False,
@@ -252,8 +252,6 @@ class HyperliquidClient:
     ) -> HyperliquidOrderData:
         """Places an order on Hyperliquid."""
         self._assert_execution_allowed("create_order")
-        if order_type not in ("market", "limit") or side not in ("buy", "sell"):
-            raise HyperliquidInvalidOrderError("Unsupported order type or side")
         order_params: dict[str, Any] = dict(params or {})
         if reduce_only:
             order_params["reduceOnly"] = True
@@ -306,16 +304,14 @@ class HyperliquidClient:
         self,
         order_id: str,
         symbol: str,
-        order_type: str,
-        side: str,
+        order_type: Literal["market", "limit"],
+        side: Literal["buy", "sell"],
         amount: float | None = None,
         price: float | None = None,
         params: dict[str, Any] | None = None,
     ) -> HyperliquidOrderData:
         """Amends an open order on Hyperliquid."""
         self._assert_execution_allowed("edit_order")
-        if order_type not in ("market", "limit") or side not in ("buy", "sell"):
-            raise HyperliquidInvalidOrderError("Unsupported order type or side")
         try:
             o = await self._exchange.edit_order(
                 id=order_id,

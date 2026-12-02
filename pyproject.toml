@@ -44,7 +44,7 @@ python-version = "3.13"
 root = [".", "scripts/aistudio"]
 
 [tool.ty.src]
-include = ["connectors", "scripts", "propr_sdk.py"]
+include = ["connectors", "scripts", "propr_sdk.py", "deploy_*.py"]
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false

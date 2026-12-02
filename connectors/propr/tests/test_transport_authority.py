@@ -3,6 +3,7 @@ import json
 
 import pytest
 import requests
+from requests.adapters import HTTPAdapter
 
 from propr_sdk import ProprClient
 
@@ -14,7 +15,7 @@ def order():
 
 def test_default_sdk_denies_direct_mutations_before_adapter_send(monkeypatch):
     calls = []
-    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send",
+    monkeypatch.setattr(HTTPAdapter, "send",
                         lambda *a, **kw: calls.append(a))
     client = ProprClient(api_key="fixture", base_url="https://api.propr.xyz/v1")
     client.account_id = "fixture-account"

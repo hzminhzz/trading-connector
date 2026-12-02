@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from ml4t.live.protocols import DataFeedProtocol
-from ml4t.specs.lifecycle import MarketEvent, MarketEventKind
+from ml4t.specs.lifecycle import BarPayload, MarketEvent, MarketEventKind
 
 from connectors.bybit.feed import BybitKlineFeed
 from connectors.bybit.journal import UnknownOutcome
@@ -61,6 +61,7 @@ def test_feed_stream_loop_enqueues_completed_bars():
     async def run():
         await feed.start()
         event = await anext(feed)
+        assert isinstance(event.payload, BarPayload)
         assert event.payload.close == 80200.0
         feed.stop()
         mock_exchange.close.assert_called()
@@ -224,12 +225,15 @@ def test_multi_candle_batch_catchup():
     async def run():
         await feed.start()
         ev0 = await anext(feed)
+        assert isinstance(ev0.payload, BarPayload)
         assert ev0.payload.close == 80050.0
 
         ev1 = await anext(feed)
+        assert isinstance(ev1.payload, BarPayload)
         assert ev1.payload.close == 80150.0
 
         ev2 = await anext(feed)
+        assert isinstance(ev2.payload, BarPayload)
         assert ev2.payload.close == 80250.0
 
         feed.stop()

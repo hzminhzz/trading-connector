@@ -12,6 +12,7 @@ import argparse
 import asyncio
 from datetime import datetime, timezone
 import math
+from importlib import import_module
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,9 @@ QUANT_RESEARCH = Path("/home/quant/dev/quant/quant-research")
 sys.path.insert(0, str(QUANT_RESEARCH))
 sys.path.insert(0, str(QUANT_RESEARCH / "promote" / "donchian_btc" / "src"))
 
-from independent_seven_native_features import DONCHIAN_WINDOWS, donchian_btc
+_features = import_module("independent_seven_native_features")
+DONCHIAN_WINDOWS = _features.DONCHIAN_WINDOWS
+donchian_btc = _features.donchian_btc
 from connectors.bybit.feed import BybitKlineFeed
 from connectors.hyperliquid.feed import HyperliquidKlineFeed
 from connectors.propr.feed import BinanceCompletedKlineFeed
@@ -169,7 +172,7 @@ async def run_deployment(
     raw_broker = ProprLiveBroker(client=ProprClient())
     risk_config = LiveRiskConfig(
         execution_mode=mode,
-        state_file=Path(f".ml4t_state_{mode}.json"),
+        state_file=f".ml4t_state_{mode}.json",
         max_order_value=50000.0,
         max_position_value=50000.0,
         max_total_exposure=100000.0,

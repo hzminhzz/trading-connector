@@ -7,9 +7,10 @@ from decimal import Decimal
 from unittest.mock import AsyncMock, MagicMock
 
 from ml4t.backtest.strategy import Strategy
-from ml4t.backtest.types import OrderSide, OrderType
+from ml4t.backtest.types import Order, OrderSide, OrderType
 from ml4t.live.engine import LiveEngine
 from ml4t.live.safety import LiveRiskConfig, SafeBroker
+from ml4t.live.wrappers import ThreadSafeBrokerWrapper
 
 from connectors.hyperliquid.broker import HyperliquidLiveBroker
 from connectors.hyperliquid.config import Environment, HyperliquidConfig, Mode
@@ -24,9 +25,9 @@ class SmokeStrategy(Strategy):
     def __init__(self) -> None:
         super().__init__()
         self.received_bars: list[dict] = []
-        self.submitted_orders: list[object] = []
+        self.submitted_orders: list[Order] = []
 
-    def on_data(self, timestamp: datetime, data: dict, context: dict, broker: object) -> None:
+    def on_data(self, timestamp: datetime, data: dict, context: dict, broker: ThreadSafeBrokerWrapper) -> None:
         self.received_bars.append(data)
         if len(self.submitted_orders) == 0:
             order = broker.submit_order(
@@ -95,7 +96,7 @@ def test_hyperliquid_live_engine_shadow_e2e(tmp_path):
         max_position_value=10000.0,
         max_total_exposure=20000.0,
         allowed_assets={"BTC/USDC", "BTC/USDC:USDC"},
-        state_file=tmp_path / "hl_risk_state.json",
+        state_file=str(tmp_path / "hl_risk_state.json"),
     )
     safe_broker = SafeBroker(raw_broker, risk_config)
     safe_broker.record_market_snapshot("BTC/USDC", 80050.0)

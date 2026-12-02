@@ -21,11 +21,26 @@ import json
 import re
 import tomllib
 from pathlib import Path
+from typing import TypedDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ATLAS_PATH = REPO_ROOT / ".repomix" / "REPO_ATLAS.md"
 
-CONFIG: dict[str, object] = {
+class AtlasConfig(TypedDict):
+    title: str
+    tagline: str
+    package_roots: tuple[str, ...]
+    script_dir: str | None
+    study_dir: str | None
+    doc_dir: str
+    test_roots: tuple[str, ...]
+    authority_module: str
+    compat_manifest: str | None
+    root_modules: tuple[str, ...]
+    root_globs: tuple[str, ...]
+
+
+CONFIG: AtlasConfig = {
     "title": "trading-connector",
     "tagline": "Provider-isolated custom trading connectors with read-only safety boundaries",
     "package_roots": ("connectors",),
@@ -120,12 +135,18 @@ def _authority_section(repo: Path) -> list[str]:
     for node in tree.body:
         target = getattr(node, "target", None)
         if isinstance(node, ast.AnnAssign) and getattr(target, "id", "") == "AUTHORITY":
+            if node.value is None:
+                continue
             rows = ast.literal_eval(node.value)
         elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "AUTHORITY":
             rows = ast.literal_eval(node.value)
     if not rows:
         return [*lines, "| none parsed | - | - | - | no |", ""]
-    for row in rows:  # type: ignore[union-attr]
+    if not isinstance(rows, (list, tuple)):
+        raise ValueError("AUTHORITY must be a list or tuple of rows")
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("AUTHORITY rows must be mappings")
         doc = row.get("doc") or "-"
         doc_cell = f"`{Path(str(doc)).name}`" if doc != "-" else "-"
         verified = "yes" if row.get("verified") else "**no**"
@@ -148,12 +169,12 @@ def _package_section(repo: Path) -> list[str]:
         "|---|---|---|---|",
     ]
     test_text: dict[str, str] = {}
-    for root in CONFIG["test_roots"]:  # type: ignore[union-attr]
+    for root in CONFIG["test_roots"]:
         for tf in sorted((repo / str(root)).rglob("test_*.py")):
             test_text[tf.name] = tf.read_text(encoding="utf-8", errors="ignore")
 
     seen: set[str] = set()
-    for root in CONFIG["package_roots"]:  # type: ignore[union-attr]
+    for root in CONFIG["package_roots"]:
         for py in sorted((repo / str(root)).rglob("*.py")):
             rel = py.relative_to(repo).as_posix()
             if rel in seen or "__pycache__" in rel:
@@ -164,13 +185,13 @@ def _package_section(repo: Path) -> list[str]:
             if len(covering) > 3:
                 cov += f" (+{len(covering) - 3})"
             lines.append(f"| `{rel}` | {_lines(py)} | {_doc_line(py)} | {cov} |")
-    for rel_root in CONFIG.get("root_modules", ()):  # type: ignore[union-attr]
+    for rel_root in CONFIG["root_modules"]:
         py = repo / str(rel_root)
         if py.is_file():
             covering = _covering(py, test_text)
             cov = ", ".join(f"`{c}`" for c in covering[:3]) if covering else "**NONE**"
             lines.append(f"| `{rel_root}` | {_lines(py)} | {_doc_line(py)} | {cov} |")
-    for pattern in CONFIG.get("root_globs", ()):  # type: ignore[union-attr]
+    for pattern in CONFIG["root_globs"]:
         for py in sorted(repo.glob(str(pattern))):
             if not py.is_file():
                 continue

@@ -110,7 +110,10 @@ def validate_demo_preflight(
 
 def diagnostic_pm_report(root: Path, source_mark: Decimal) -> dict[str, Any]:
     """Run the REAL PM engine with synthetic observations; never a wallet receipt."""
-    from copytrade_pm.pm_combo2 import Combo2PaperTracker
+    from importlib import import_module
+
+    # Historical optional research integration, resolved only on invocation.
+    Combo2PaperTracker = import_module("copytrade_pm.pm_combo2").Combo2PaperTracker
 
     if source_mark <= 0:
         raise ValueError("INVALID_SYNTHETIC_MARK")
@@ -234,7 +237,8 @@ async def fetch_trade_fills(
     matches: list[dict[str, Any]] = []
     pages = 0
     for pages in range(1, 26):
-        response = await client.exchange.private_get_v5_execution_list(dict(params))
+        # CCXT generates synchronous annotations for this async REST endpoint.
+        response = await client.exchange.private_get_v5_execution_list(dict(params))  # ty: ignore[invalid-await]
         result = client._v5_result(response, "demo_execution_list")
         rows = result.get("list")
         if not isinstance(rows, list) or not all(isinstance(x, dict) for x in rows):
@@ -347,7 +351,10 @@ async def verify_existing(audit_dir: Path, env_path: Path | None = None) -> dict
             raise PermissionError("DEMO_IDENTITY_DRIFT")
         if await scoped_position(client) != 0 or await client.fetch_demo_open_orders():
             raise RuntimeError("DEMO_NOT_FLAT_ON_INDEPENDENT_RECONNECT")
-        market = match_bybit_market("XRP", client.exchange.markets)
+        markets = client.exchange.markets
+        if not isinstance(markets, dict):
+            raise RuntimeError("DEMO_MARKET_UNAVAILABLE")
+        market = match_bybit_market("XRP", markets)
         if market.get("mapping") != "MATCHED_RESEARCH":
             raise RuntimeError("DEMO_MARKET_UNAVAILABLE")
         opening = await await_fills(
@@ -458,7 +465,10 @@ async def run(
         account = await preview_client.fetch_demo_account_summary()
         positions = await preview_client.fetch_demo_positions()
         orders = await preview_client.fetch_demo_open_orders()
-        binding = match_bybit_market("XRP", preview_client.exchange.markets)
+        markets = preview_client.exchange.markets
+        if not isinstance(markets, dict):
+            raise RuntimeError("DEMO_MARKET_UNAVAILABLE")
+        binding = match_bybit_market("XRP", markets)
         ticker = await preview_client.exchange.fetch_ticker(MARKET)
         price = decimal(ticker.get("last"))
         preflight = validate_demo_preflight(
@@ -480,14 +490,14 @@ async def run(
         pm_report = diagnostic_pm_report(Path(folder), price)
         plan = shadow_target_preview(
             pm_report,
-            {MARKET: preview_client.exchange.markets[MARKET]},
+            {MARKET: markets[MARKET]},
             {MARKET: str(price)},
             {SOURCE_INSTRUMENT: str(price)},
             gross_cap_usd=GROSS_CAP_USD,
             coin_gross_cap_usd=COIN_CAP_USD,
         )
     target = validate_demo_target(plan, binding)
-    base_report = {
+    base_report: dict[str, Any] = {
         "schema": "bybit_combo2_synthetic_pm_real_demo_canary_v1",
         "source_signal": "SYNTHETIC_DIAGNOSTIC_NOT_REAL_WALLET",
         "pm_sizing_path": "REAL_COPYTRADE_PM_ENGINE",
@@ -508,9 +518,11 @@ async def run(
     if identity.get("key_is_read_only") is not False:
         return {**base_report, "status": "BLOCKED_DEMO_KEY_READ_ONLY"}
 
+    if config.expected_demo_uid is None:
+        raise PermissionError("BYBIT_DEMO_READ_ONLY_CREDENTIALS_AND_UID_REQUIRED")
     uid_hash = sha256(config.expected_demo_uid.encode()).hexdigest()[:16]
     run_dir = claim_once(root, uid_hash, datetime.now(UTC).date().isoformat())
-    report = {**base_report, "status": "CLAIMED_NO_ORDER"}
+    report: dict[str, Any] = {**base_report, "status": "CLAIMED_NO_ORDER"}
     write_report(run_dir, report)
     from ml4t.backtest.types import OrderSide, OrderType
     from ml4t.live.safety import LiveRiskConfig, SafeBroker

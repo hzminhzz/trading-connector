@@ -468,7 +468,7 @@ def test_payouts_rejects_malformed_cursor():
     def handler(request):
         if request.url.path == "/api/v1/keys/self":
             return ok(key_payload())
-        return ok(payouts_payload(next_cursor=123))
+        return ok(payouts_payload(next_cursor=123))  # ty: ignore[invalid-argument-type] -- malformed provider fixture
 
     async def scenario():
         client = client_with(handler)

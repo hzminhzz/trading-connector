@@ -113,12 +113,6 @@ class ML4TStrategyAdapter(Strategy if Strategy is not None else object):
         return self.strategy.on_end(_TargetOrderFacade(broker))
 
 
-class _NativePosition(Position if Position is not None else object):
-    """Retain the Propr identifier carried by the existing broker adapter."""
-
-    _position_id: str | None = None
-
-
 class ML4TShadowBroker:
     def __init__(self, account_reader, inventory_reader, shadow_gateway, registry, reconciler):
         _require_ml4t()
@@ -394,14 +388,15 @@ class ProprLiveBroker:
             mark_px = float(p.get("markPrice") or entry_px)
             created_str = p.get("createdAt") or datetime.now(UTC).isoformat()
             base_sym = p.get("base") or (asset.split("/")[0] if "/" in asset else asset)
-            pos = _NativePosition(
+            pos = Position(
                 asset=asset,
                 quantity=qty,
                 entry_price=entry_px,
                 entry_time=_time(created_str),
                 current_price=mark_px,
             )
-            pos._position_id = p.get("positionId")
+            # Provider extension on ML4T's open position model, read with getattr.
+            setattr(pos, "_position_id", p.get("positionId"))
             new_positions[asset] = pos
             new_positions[base_sym] = pos
         self._positions = new_positions

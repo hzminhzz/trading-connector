@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 from deploy_donchian_btc import DonchianBTCStrategy, fetch_warmup_klines
@@ -39,7 +38,7 @@ async def run_portfolio(mode: str = "shadow", once: bool = True,
 
     safe = SafeBroker(ProprLiveBroker(client=ProprClient()), LiveRiskConfig(
         execution_mode=mode,
-        state_file=Path(f".ml4t_portfolio_state_{mode}.json"),
+        state_file=f".ml4t_portfolio_state_{mode}.json",
         max_order_value=50_000.0,
         max_position_value=50_000.0,
         max_total_exposure=100_000.0,

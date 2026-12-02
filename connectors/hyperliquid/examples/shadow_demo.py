@@ -23,7 +23,7 @@ async def main() -> None:
         max_position_value=2500.0,
         max_total_exposure=5000.0,
         allowed_assets={"BTC/USDC", "BTC/USDC:USDC", "ETH/USDC", "ETH/USDC:USDC"},
-        state_file=Path(".ml4t_hyperliquid_shadow_state.json"),
+        state_file=".ml4t_hyperliquid_shadow_state.json",
     )
 
     safe_broker = SafeBroker(raw_broker, risk_config)

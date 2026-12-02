@@ -100,5 +100,6 @@ def test_ws_rejects_foreign_tls_endpoint_before_connecting():
     with pytest.raises(ValueError, match="Propr production WebSocket"):
         AccountWebSocket(
             ws_url="wss://attacker.example/ws", api_key="secret",
-            reconciler=None, connector=lambda *_args, **_kwargs: pytest.fail("connected"),
+            reconciler=None,  # ty: ignore[invalid-argument-type] -- must reject endpoint before use
+            connector=lambda *_args, **_kwargs: pytest.fail("connected"),
         )

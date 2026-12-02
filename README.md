@@ -63,8 +63,10 @@ by Bybit and Hyperliquid tests.
 ```bash
 uv sync --locked --extra test
 uv run --locked --extra test python -m pytest -q connectors/propr/tests connectors/myfundedperpetuals/tests connectors/vanta/tests connectors/vest/tests
-uv run --locked --extra test --extra ml4t python -m pytest -q connectors
-uv run --locked --extra test --extra ml4t ruff check connectors propr_sdk.py
+uv run --locked --extra test --extra ml4t python scripts/verify_types.py
+uv run --locked --extra test --extra ml4t python -m pytest -q connectors scripts/test_verify_types.py
+uv run --locked --extra test --extra ml4t ruff check connectors propr_sdk.py scripts/verify_types.py scripts/test_verify_types.py
+uv run --locked --extra test --extra ml4t ruff check --select E9,F63,F7,F82 scripts deploy_*.py
 uv build --offline
 ```
 
@@ -73,7 +75,7 @@ Repeat the test commands with `--python 3.13` for downstream compatibility.
 Default tests use synthetic responses. Credential-dependent integration tests
 remain skipped unless their separately authorized environment is supplied.
 GitHub Actions runs the locked baseline and full suites on Python 3.14 and
-3.13, plus lint and the Python 3.14 package build. Record exact commit,
+3.13, plus the [complete locked ty gate](docs/PYTHON-TYPES.md), lint and the Python 3.14 package build. Record exact commit,
 dependencies, pass/skip counts and build results. Cross-repository pins are owned by
 `prop-production/src/prop_production/compatibility.json` and checked by its
 `scripts/verify-local.sh all`; do not introduce another independent pin list.
