@@ -27,7 +27,7 @@ from two matching REST snapshots.
 Guardian in prop-production owns protected follower finance, risk permits and
 durable production intents. It consumes native clients rather than connector-owned
 ML4T journals. Standalone ML4T bridges remain separate optional consumers of the
-installed `ml4t-live==0.1.2` protocol.
+installed `ml4t-live==0.2.0` protocol.
 
 ## Sizing boundary
 
@@ -51,19 +51,30 @@ The authoritative installed ML4T integration is in the operator's quant-research
 environment. Inspect its actual protocol before modifying an adapter. Copies under
 `docs/ml4t-live/` are reference material, not runtime source.
 
-The base package installs with `pip install -e ".[test]"`. Optional ML4T and
-provider dependencies must match the consuming application's verified environment.
+Python 3.14 is the default development and primary CI target (`.python-version`).
+The package supports Python 3.13 and 3.14; 3.11 and 3.12 are retired. Retain
+3.13 compatibility for Prop-Production's existing verification matrix. The
+ML4T extra pins `ml4t-live==0.2.0` on both supported versions.
+
+Use the committed uv lock. The dependency-light provider suite runs without
+ML4T; the complete suite includes the optional ML4T/CCXT dependencies required
+by Bybit and Hyperliquid tests.
 
 ```bash
-python -m pytest -q connectors
-python -m ruff check connectors propr_sdk.py
+uv sync --locked --extra test
+uv run --locked --extra test python -m pytest -q connectors/propr/tests connectors/myfundedperpetuals/tests connectors/vanta/tests connectors/vest/tests
+uv run --locked --extra test --extra ml4t python -m pytest -q connectors
+uv run --locked --extra test --extra ml4t ruff check connectors propr_sdk.py
 uv build --offline
 ```
 
+Repeat the test commands with `--python 3.13` for downstream compatibility.
+
 Default tests use synthetic responses. Credential-dependent integration tests
 remain skipped unless their separately authorized environment is supplied.
-GitHub Actions is optional; record exact commit, dependencies, pass/skip counts
-and build results. Cross-repository pins are owned by
+GitHub Actions runs the locked baseline and full suites on Python 3.14 and
+3.13, plus lint and the Python 3.14 package build. Record exact commit,
+dependencies, pass/skip counts and build results. Cross-repository pins are owned by
 `prop-production/src/prop_production/compatibility.json` and checked by its
 `scripts/verify-local.sh all`; do not introduce another independent pin list.
 
