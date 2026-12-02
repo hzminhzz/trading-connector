@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "trading-connector-library"
 version = "0.1.0"
 description = "Provider-isolated custom trading connectors with read-only safety boundaries"
-requires-python = ">=3.11"
+requires-python = ">=3.13,<3.15"
 dependencies = [
   "httpx>=0.28,<1",
   "websockets>=14,<18",
@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8", "ruff>=0.10"]
-ml4t = ["ml4t-live==0.2.0; python_version >= '3.12'"]
+ml4t = ["ml4t-live==0.2.0"]
 
 [tool.setuptools]
 py-modules = ["propr_sdk"]
@@ -26,6 +26,9 @@ where = ["."]
 include = ["connectors*"]
 exclude = ["connectors.*.tests*"]
 namespaces = true
+
+[tool.ruff]
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
